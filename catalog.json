@@ -37,7 +37,7 @@
     {
       "name": "AirPods Pro 3",
       "brand": "Apple",
-      "fit": "Silicone/espuma",
+      "fit": "Silicone com espuma",
       "anc": true,
       "batteryANC": 8,
       "batteryOff": null,
@@ -153,7 +153,15 @@
           -36.6
         ],
         "source": "https://www.soundguys.com/product/apple-airpods-pro-3rd-gen/"
-      }
+      },
+      "ratedOutputMw": null,
+      "impedanceOhm": null,
+      "sensitivityText": null,
+      "outputLevelText": null,
+      "labLevelText": null,
+      "thdText": null,
+      "audioSpecSource": null,
+      "audioTestSource": null
     },
     {
       "name": "AirPods Pro 2 USB-C",
@@ -277,7 +285,15 @@
         "note": "Referência da variante Pro 2 Lightning, não ensaio USB-C. Interpolação log-Hz de dados publicados; não sobrepor com outro laboratório.",
         "external": "https://headphonesaddict.com/apple-airpods-pro-2-usb-c-review/#sound",
         "externalLabel": "USB-C: curva medida"
-      }
+      },
+      "ratedOutputMw": null,
+      "impedanceOhm": null,
+      "sensitivityText": null,
+      "outputLevelText": null,
+      "labLevelText": null,
+      "thdText": null,
+      "audioSpecSource": null,
+      "audioTestSource": null
     },
     {
       "name": "Sony WF-1000XM6",
@@ -398,7 +414,15 @@
           -29.5
         ],
         "source": "https://www.soundguys.com/product/sony-wf-1000xm6/"
-      }
+      },
+      "ratedOutputMw": null,
+      "impedanceOhm": null,
+      "sensitivityText": null,
+      "outputLevelText": null,
+      "labLevelText": null,
+      "thdText": null,
+      "audioSpecSource": null,
+      "audioTestSource": null
     },
     {
       "name": "JBL Live Beam 3",
@@ -444,8 +468,8 @@
       "evidence": "lab",
       "notes": null,
       "driverMm": 10,
-      "maxSPLdB": null,
-      "sensitivityDbAt1kHz": null,
+      "maxSPLdB": 96,
+      "sensitivityDbAt1kHz": 98,
       "response": {
         "group": "SoundGuys · B&K 5128",
         "kind": "measured",
@@ -516,7 +540,15 @@
           -18
         ],
         "source": "https://www.soundguys.com/product/jbl-live-beam-3/"
-      }
+      },
+      "sensitivityText": "98 dB SPL (1 kHz)",
+      "impedanceOhm": 16,
+      "audioSpecSource": "https://uk.jbl.com/on/demandware.static/-/Sites-masterCatalog_Harman/default/dwcc008ba0/pdfs/JBL_Live_Beam_3_Specsheet_EN.pdf#page=2",
+      "ratedOutputMw": null,
+      "outputLevelText": null,
+      "labLevelText": null,
+      "thdText": null,
+      "audioTestSource": null
     },
     {
       "name": "Sony WF-C710N",
@@ -634,7 +666,15 @@
           -9
         ],
         "source": "https://www.soundguys.com/product/sony-wf-c710n/"
-      }
+      },
+      "ratedOutputMw": null,
+      "impedanceOhm": null,
+      "sensitivityText": null,
+      "outputLevelText": null,
+      "labLevelText": null,
+      "thdText": null,
+      "audioSpecSource": null,
+      "audioTestSource": null
     },
     {
       "name": "Soundcore Liberty 5",
@@ -752,7 +792,15 @@
           -33.1
         ],
         "source": "https://www.soundguys.com/product/anker-soundcore-liberty-5/"
-      }
+      },
+      "ratedOutputMw": 10,
+      "impedanceOhm": 17,
+      "audioSpecSource": "https://ankertechnologycompanyltd.my.site.com/soundcoreenexternal/s/article/soundcore-Liberty-5-User-Guide-A3957",
+      "sensitivityText": null,
+      "outputLevelText": null,
+      "labLevelText": null,
+      "thdText": null,
+      "audioTestSource": null
     },
     {
       "name": "Bose QC Ultra Earbuds 2",
@@ -802,7 +850,15 @@
         "external": "https://graph.headphones.com/items/bose/qc-ultra-buds-gen-2",
         "externalLabel": "Outro ensaio"
       },
-      "mdaqSource": "https://www.soundguys.com/sony-wf-1000xm6-vs-bose-quietcomfort-ultra-2-152873/"
+      "mdaqSource": "https://www.soundguys.com/sony-wf-1000xm6-vs-bose-quietcomfort-ultra-2-152873/",
+      "ratedOutputMw": null,
+      "impedanceOhm": null,
+      "sensitivityText": null,
+      "outputLevelText": null,
+      "labLevelText": null,
+      "thdText": null,
+      "audioSpecSource": null,
+      "audioTestSource": null
     },
     {
       "name": "Technics EAH-AZ100",
@@ -920,7 +976,15 @@
           -12.6
         ],
         "source": "https://www.soundguys.com/product/technics-eah-az100/"
-      }
+      },
+      "ratedOutputMw": null,
+      "impedanceOhm": null,
+      "sensitivityText": null,
+      "outputLevelText": null,
+      "labLevelText": null,
+      "thdText": null,
+      "audioSpecSource": null,
+      "audioTestSource": null
     },
     {
       "name": "Nothing Ear (3a)",
@@ -1038,7 +1102,15 @@
           -27
         ],
         "source": "https://www.soundguys.com/product/nothing-ear-3a/"
-      }
+      },
+      "impedanceOhm": 32,
+      "thdText": "0,025% (1 kHz; laboratório)",
+      "labLevelText": "88,9 dB (Notebookcheck)",
+      "audioTestSource": "https://www.notebookcheck.net/High-quality-in-ear-headphones-at-a-fair-price-Nothing-Ear-3a-review.1411007.0.html",
+      "ratedOutputMw": null,
+      "sensitivityText": null,
+      "outputLevelText": null,
+      "audioSpecSource": null
     },
     {
       "name": "Sennheiser MTW5",
@@ -1085,7 +1157,7 @@
       "notes": null,
       "driverMm": 7,
       "maxSPLdB": null,
-      "sensitivityDbAt1kHz": null,
+      "sensitivityDbAt1kHz": 107,
       "response": {
         "group": "SoundGuys · B&K 5128",
         "kind": "measured",
@@ -1156,7 +1228,15 @@
           -21.8
         ],
         "source": "https://www.soundguys.com/product/sennheiser-momentum-true-wireless-5/"
-      }
+      },
+      "sensitivityText": "107 dB SPL (1 kHz / 1 mW)",
+      "thdText": "<0,08% (1 kHz, 94 dB SPL; fabricante)",
+      "audioSpecSource": "https://support.sennheiser-hearing.com/hc/en-gb/articles/40432718174877-Specifications",
+      "ratedOutputMw": null,
+      "impedanceOhm": null,
+      "outputLevelText": null,
+      "labLevelText": null,
+      "audioTestSource": null
     },
     {
       "name": "CMF Buds 2",
@@ -1274,7 +1354,15 @@
           -31.5
         ],
         "source": "https://www.soundguys.com/product/cmf-by-nothing-buds-2/"
-      }
+      },
+      "ratedOutputMw": null,
+      "impedanceOhm": null,
+      "sensitivityText": null,
+      "outputLevelText": null,
+      "labLevelText": null,
+      "thdText": null,
+      "audioSpecSource": null,
+      "audioTestSource": null
     },
     {
       "name": "Nothing Ear (a)",
@@ -1392,7 +1480,15 @@
           -31.1
         ],
         "source": "https://www.soundguys.com/product/nothing-ear-a/"
-      }
+      },
+      "ratedOutputMw": null,
+      "impedanceOhm": null,
+      "sensitivityText": null,
+      "outputLevelText": null,
+      "labLevelText": null,
+      "thdText": null,
+      "audioSpecSource": null,
+      "audioTestSource": null
     },
     {
       "name": "Sony WF-C510",
@@ -1510,7 +1606,15 @@
           -66.1
         ],
         "source": "https://www.soundguys.com/product/sony-wf-c510/"
-      }
+      },
+      "ratedOutputMw": null,
+      "impedanceOhm": null,
+      "sensitivityText": null,
+      "outputLevelText": null,
+      "labLevelText": null,
+      "thdText": null,
+      "audioSpecSource": null,
+      "audioTestSource": null
     },
     {
       "name": "JBL Wave Buds 2",
@@ -1550,7 +1654,15 @@
       "response": {
         "kind": "missing",
         "note": "Não foi localizada curva laboratorial pública verificável da 2.ª geração. A especificação 20 Hz–20 kHz não é um Bode."
-      }
+      },
+      "sensitivityText": "110 dB SPL (1 kHz)",
+      "impedanceOhm": 16,
+      "audioSpecSource": "https://support.jbl.com/on/demandware.static/-/Sites-masterCatalog_Harman/default/dw063db92f/pdfs/JBL_Wave_Buds_2_Specsheet_EN.pdf#page=2",
+      "ratedOutputMw": null,
+      "outputLevelText": null,
+      "labLevelText": null,
+      "thdText": null,
+      "audioTestSource": null
     },
     {
       "name": "Redmi Buds 8 Lite",
@@ -1663,7 +1775,15 @@
         "external": "https://simkinbh.com/wp-content/uploads/2026/03/Redmi-Buds-8-Lite-FR.jpg",
         "externalLabel": "Gráfico original",
         "note": "Aprox. 0,5 dB: digitalização da curva azul (L), eixo log-Hz e grelha de 5 dB calibrados, normalizada a 1 kHz. Modo ANC/EQ não identificado; 20 kHz omitido por incerteza na borda. Firmware 1.0.9.7."
-      }
+      },
+      "impedanceOhm": 32,
+      "sensitivityText": "122 ± 1,5 dB (referência não indicada)",
+      "audioSpecSource": "https://www.mi.com/my/support/faq/details/KA-649332/",
+      "ratedOutputMw": null,
+      "outputLevelText": null,
+      "labLevelText": null,
+      "thdText": null,
+      "audioTestSource": null
     },
     {
       "name": "JBL Wave Beam 2",
@@ -1774,7 +1894,15 @@
         "external": "https://leclaireur.fnac.com/wp-content/themes/labo_fnac/api/4d.php?ean=1200130015250&key=reponse_frequence_graf_bande_passante",
         "externalLabel": "Gráfico original",
         "note": "Pontos em dB inteiros extraídos do SVG publicado para o modelo Wave Beam 2 (EAN 1200130015250); normalizados a 1 kHz. A fonte começa em 50 Hz; método distinto do SoundGuys e do RTINGS."
-      }
+      },
+      "sensitivityText": "100 dB SPL (1 kHz)",
+      "impedanceOhm": 16,
+      "audioSpecSource": "https://support.jbl.com/on/demandware.static/-/Sites-masterCatalog_Harman/default/dw78fbabe9/pdfs/JBL_Wave_Beam_2_Specsheet_EN.pdf#page=2",
+      "ratedOutputMw": null,
+      "outputLevelText": null,
+      "labLevelText": null,
+      "thdText": null,
+      "audioTestSource": null
     },
     {
       "name": "EarFun Air Pro 4i",
@@ -1922,7 +2050,15 @@
           47.132,
           29.137
         ]
-      }
+      },
+      "ratedOutputMw": null,
+      "impedanceOhm": null,
+      "sensitivityText": null,
+      "outputLevelText": null,
+      "labLevelText": null,
+      "thdText": null,
+      "audioSpecSource": null,
+      "audioTestSource": null
     },
     {
       "name": "CMF Buds 2a",
@@ -2035,7 +2171,15 @@
         "external": "https://simkinbh.com/wp-content/uploads/2026/02/CMF-Buds-2a-FR.jpg",
         "externalLabel": "Gráfico original",
         "note": "Aprox. 0,5 dB: digitalização da curva azul (L), eixo log-Hz e grelha de 5 dB calibrados, normalizada a 1 kHz. Modo ANC/EQ não identificado; 20 kHz omitido por incerteza na borda. 250 Hz e 2 kHz omitidos por artefacto visual."
-      }
+      },
+      "ratedOutputMw": null,
+      "impedanceOhm": null,
+      "sensitivityText": null,
+      "outputLevelText": null,
+      "labLevelText": null,
+      "thdText": null,
+      "audioSpecSource": null,
+      "audioTestSource": null
     },
     {
       "name": "JLab GO Air POP",
@@ -2148,7 +2292,15 @@
           -23.7
         ],
         "source": "https://www.soundguys.com/product/jlab-go-air-pop/"
-      }
+      },
+      "impedanceOhm": 16,
+      "outputLevelText": "103 ± 3 dB (condições não indicadas)",
+      "audioSpecSource": "https://help.jlab.com/pages/go-air-pop-tech-specs",
+      "ratedOutputMw": null,
+      "sensitivityText": null,
+      "labLevelText": null,
+      "thdText": null,
+      "audioTestSource": null
     },
     {
       "name": "AirPods 5",
@@ -2265,7 +2417,15 @@
         "note": "Medição da variante de caixa wireless. SoundGuys avaliou ambas em conjunto e descreveu equivalência acústica; não é ensaio independente da versão USB-C.",
         "variantEvidence": "https://www.soundguys.com/apple-airpods-5-review-163483/"
       },
-      "mdaqSource": "https://www.soundguys.com/apple-airpods-5-review-163483/"
+      "mdaqSource": "https://www.soundguys.com/apple-airpods-5-review-163483/",
+      "ratedOutputMw": null,
+      "impedanceOhm": null,
+      "sensitivityText": null,
+      "outputLevelText": null,
+      "labLevelText": null,
+      "thdText": null,
+      "audioSpecSource": null,
+      "audioTestSource": null
     },
     {
       "name": "AirPods 5 wireless",
@@ -2379,7 +2539,15 @@
           -22.1
         ],
         "source": "https://www.soundguys.com/product/apple-airpods-5-with-wireless-charging-case/"
-      }
+      },
+      "ratedOutputMw": null,
+      "impedanceOhm": null,
+      "sensitivityText": null,
+      "outputLevelText": null,
+      "labLevelText": null,
+      "thdText": null,
+      "audioSpecSource": null,
+      "audioTestSource": null
     },
     {
       "name": "AirPods 4",
@@ -2491,7 +2659,15 @@
         ],
         "source": "https://www.soundguys.com/product/apple-airpods-4/",
         "note": "Tabela publicada também idêntica no modelo com ANC; independência do ensaio/método ANC não confirmados."
-      }
+      },
+      "ratedOutputMw": null,
+      "impedanceOhm": null,
+      "sensitivityText": null,
+      "outputLevelText": null,
+      "labLevelText": null,
+      "thdText": null,
+      "audioSpecSource": null,
+      "audioTestSource": null
     },
     {
       "name": "AirPods 4 ANC",
@@ -2603,7 +2779,15 @@
         ],
         "source": "https://www.soundguys.com/product/apple-airpods-4-with-active-noise-cancellation/",
         "note": "Mesmo conjunto de valores da página AirPods 4; independência e modo de ANC não confirmados."
-      }
+      },
+      "thdText": "0,061% (1 kHz; laboratório)",
+      "labLevelText": "92,2 dB (Notebookcheck)",
+      "audioTestSource": "https://www.notebookcheck.net/Apple-AirPods-4-ANC-review-Compact-design-colossal-sound.952120.0.html",
+      "ratedOutputMw": null,
+      "impedanceOhm": null,
+      "sensitivityText": null,
+      "outputLevelText": null,
+      "audioSpecSource": null
     },
     {
       "name": "CMF Buds 2 Plus",
@@ -2714,7 +2898,15 @@
           -26.7
         ],
         "source": "https://www.soundguys.com/product/cmf-by-nothing-buds-2-plus/"
-      }
+      },
+      "ratedOutputMw": null,
+      "impedanceOhm": null,
+      "sensitivityText": null,
+      "outputLevelText": null,
+      "labLevelText": null,
+      "thdText": null,
+      "audioSpecSource": null,
+      "audioTestSource": null
     },
     {
       "name": "Soundcore P40i",
@@ -2825,7 +3017,15 @@
           -14.8
         ],
         "source": "https://www.soundguys.com/product/anker-soundcore-p40i/"
-      }
+      },
+      "impedanceOhm": 14,
+      "audioSpecSource": "https://ankertechnologycompanyltd.my.site.com/soundcoreenexternal/s/article/soundcore-P40i-%E5%8F%96%E6%89%B1%E8%AA%AC%E6%98%8E%E6%9B%B8-A3955",
+      "ratedOutputMw": null,
+      "sensitivityText": null,
+      "outputLevelText": null,
+      "labLevelText": null,
+      "thdText": null,
+      "audioTestSource": null
     },
     {
       "name": "JBL Tune Buds (1ª geração)",
@@ -2864,8 +3064,8 @@
       "evidence": "referência",
       "notes": null,
       "driverMm": null,
-      "maxSPLdB": null,
-      "sensitivityDbAt1kHz": null,
+      "maxSPLdB": 93,
+      "sensitivityDbAt1kHz": 101,
       "response": {
         "group": "SoundGuys · B&K 5128",
         "kind": "measured",
@@ -2936,7 +3136,15 @@
           -23.2
         ],
         "source": "https://www.soundguys.com/product/jbl-tune-buds/"
-      }
+      },
+      "sensitivityText": "101 dB SPL (1 kHz)",
+      "impedanceOhm": 32,
+      "audioSpecSource": "https://support.jbl.com/on/demandware.static/-/Sites-masterCatalog_Harman/default/dw74284437/pdfs/JBL_Tune_BUDS_%20Specsheet_EN.pdf#page=2",
+      "ratedOutputMw": null,
+      "outputLevelText": null,
+      "labLevelText": null,
+      "thdText": null,
+      "audioTestSource": null
     }
   ],
   "frequencyMethod": "Resposta relativa à própria amplitude a 1 kHz. Dados numéricos agrupados por laboratório; curvas de referência/partilhadas marcadas. Ligações entre amostras são apenas para leitura. Não é uma medição de fase, potência, SPL absoluto ou ANC."

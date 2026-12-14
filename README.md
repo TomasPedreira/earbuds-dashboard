@@ -31,3 +31,5 @@ Abrir http://localhost:8000. Clique nos modelos para ver ficha e fontes. O botã
 ## Fontes
 
 As fichas dos fabricantes e os testes do SoundGuys e RTINGS estão ligados individualmente no catálogo. As avaliações editoriais são uma média ponderada de som, integração iPhone, ANC, bateria, utilização e valor. Não são medições físicas; diferenças pequenas são indicativas. Os preços são observações datadas e não garantias de compra.
+
+A ficha não repete os pontos da curva. Os campos de potência de saída de áudio (mW), impedância, SPL máximo, sensibilidade e THD são independentes e mantêm os referenciais das fontes. Níveis de saída sem condições especificadas e níveis de ensaio Notebookcheck são separados de SPL máximo. Potências Bluetooth, de carga e de consumo não são utilizadas como potência de áudio. As células sem valor verificado ficam vazias (—).
