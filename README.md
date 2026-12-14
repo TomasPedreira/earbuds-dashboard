@@ -14,7 +14,7 @@ Cada modelo tem um objeto `response`: `kind` (measured, digitized, shared, proxy
 
 A página de preços abre nos últimos registos individuais por modelo; os filtros mantêm acesso a toda a série histórica. O catálogo, a comparação e as fichas indicam preços datados, com acesso às fontes.
 
-A página inicial é a comparação direta de dois ou três modelos, com preço, MDAQS, bateria, encaixe e resposta em frequência. O catálogo permite ordenar pelos factos publicados, filtrar até 60 € e alternar entre a lista e o gráfico preço/som. O histórico e as ofertas estão numa vista própria. Não há recomendações nem classificações subjetivas na interface; os dados originais do estudo permanecem no JSON.
+A página inicial é a comparação direta de dois ou três modelos, com preço, MDAQS, bateria, encaixe e resposta em frequência. O catálogo permite ordenar pelos factos publicados, filtrar até 60 € e alternar entre a lista e o gráfico preço/som. Os rankings apresentam as dez primeiras posições por métrica publicada, com filtro de orçamento e um guia de métricas com fontes. Os empates têm a mesma posição; modelos sem valor na métrica ficam fora. O histórico e as ofertas estão numa vista própria. Não há recomendações nem classificações subjetivas na interface; os dados originais do estudo permanecem no JSON.
 
 ## Atualizar os preços
 

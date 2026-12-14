@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Earbuds Lab</title>
-<link rel="stylesheet" href="styles.css?v=5">
-<script defer src="app.js?v=5"></script>
+<link rel="stylesheet" href="styles.css?v=6">
+<script defer src="app.js?v=6"></script>
 </head>
 <body>
 <header><div class="shell header">
 <a class="brand" href="#compare">earbuds<span>lab</span></a>
-<nav aria-label="Navegação"><a href="#compare">Comparar</a><a href="#catalog">Catálogo</a><a href="#prices">Preços</a></nav>
+<nav aria-label="Navegação"><a href="#compare">Comparar</a><a href="#catalog">Catálogo</a><a href="#rankings">Rankings</a><a href="#prices">Preços</a></nav>
 <a class="github" href="https://github.com/TomasPedreira/earbuds-dashboard" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" width="21" height="21" aria-hidden="true"><path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.64 1.22 3.28.94.1-.73.39-1.22.71-1.5-2.49-.28-5.12-1.25-5.12-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.76 10.76 0 0 1 5.64 0c2.15-1.45 3.09-1.15 3.09-1.15.62 1.55.23 2.7.12 2.98.72.79 1.15 1.79 1.15 3.02 0 4.32-2.63 5.28-5.14 5.56.4.35.76 1.04.76 2.09v3.08c0 .3.21.65.78.54A11.25 11.25 0 0 0 12 .75Z"/></svg></a>
 </div></header>
 <main class="shell" id="main">
@@ -49,6 +49,24 @@
   <div id="catalogPlot" hidden><div id="scatterChart" class="chart"></div><div id="scatterSelection" aria-live="polite"></div></div>
   <div class="catalog-foot"><span>Preços registados, sem portes · MDAQS de ensaio publicado</span><a href="catalog.json" download>JSON ↓</a></div>
 </section>
+<section id="rankings" class="view" hidden>
+  <div class="heading"><h1>Rankings</h1><button id="metricGuide" class="guide-button">Guia das métricas <span aria-hidden="true">ⓘ</span></button></div>
+  <div class="filter-row rank-controls">
+    <select id="rankMetric" aria-label="Métrica do ranking">
+      <optgroup label="Som · MDAQS">
+        <option value="overall">MDAQS global</option><option value="timbre">Timbre</option><option value="distortion">Distorção</option><option value="immersion">Imersão</option>
+      </optgroup>
+      <optgroup label="Autonomia e preço">
+        <option value="batteryANC">Bateria com ANC</option><option value="batteryOff">Bateria sem ANC</option><option value="batteryCase">Bateria com caixa</option><option value="price">Preço</option>
+      </optgroup>
+    </select>
+    <div class="segments" role="group" aria-label="Orçamento no ranking"><button id="rankAll" aria-pressed="true">Geral</button><button id="rankBudget" aria-pressed="false">Até 60 €</button></div>
+  </div>
+  <div id="metricExplain" class="metric-explain"></div>
+  <div class="rank-head"><span>Top 10</span><span>Modelo</span><span class="rank-price-head" id="rankPriceHead">Preço</span><span id="rankMeasureHead"></span><span class="sr-only">Comparar</span></div>
+  <div id="rankingList" aria-live="polite"></div>
+  <p class="rank-foot" id="rankFoot"></p>
+</section>
 <section id="prices" class="view" hidden>
   <div class="heading"><h1>Preços</h1><a class="subtle" href="prices.csv" download>CSV ↓</a></div>
   <div class="price-toolbar"><select id="trendModel" aria-label="Modelo para consultar preços"></select><select id="priceDate" aria-label="Data das ofertas"></select><select id="priceStatus" aria-label="Tipo de oferta"><option value="direct">Lojas diretas</option><option value="available">+ Marketplace</option><option value="all">Todos os registos</option></select></div>
@@ -57,4 +75,17 @@
 </main>
 <footer class="shell footer"><span id="lastUpdate"></span><span>Dados <a href="catalog.json" download>JSON</a> · <a href="prices.csv" download>CSV</a></span></footer>
 <dialog id="detail"><div class="dialog-top"><h2 id="detailTitle"></h2><button class="icon" id="closeDetail" aria-label="Fechar ficha">×</button></div><div id="detailContent"></div></dialog>
-</body></html>
+<dialog id="metricsDialog"><div class="dialog-top"><h2>Guia das métricas</h2><button class="icon" id="closeMetrics" aria-label="Fechar guia">×</button></div>
+<p class="guide-intro"><strong>MDAQS (1–5)</strong> estima como ouvintes avaliariam o som, a partir de gravações feitas em laboratório. Valores maiores representam uma melhor perceção prevista, não uma preferência garantida.</p>
+<dl class="guide-terms">
+ <dt>Global</dt><dd>Combina timbre, distorção e imersão num único resultado. Não considera preço, bateria nem ANC.</dd>
+ <dt>Timbre</dt><dd>Fidelidade do equilíbrio de graves, médios e agudos e dos detalhes temporais do áudio.</dd>
+ <dt>Distorção</dt><dd>Limpeza do sinal perante distorções e ruído acrescentado. 5 é melhor; não é uma percentagem de THD.</dd>
+ <dt>Imersão</dt><dd>Precisão e definição da localização das fontes sonoras no espaço.</dd>
+ <dt>Resposta em frequência</dt><dd>Quanto cada frequência é reforçada ou atenuada face a 1 kHz. Mais dB numa frequência significa mais amplitude relativa, não melhor som nem maior volume máximo.</dd>
+ <dt>ANC</dt><dd>Cancelamento ativo de ruído exterior. Autonomia com ANC em horas não mede a eficácia do cancelamento.</dd>
+ <dt>Autonomia</dt><dd>Tempo anunciado por carga dos auriculares. Com caixa inclui recargas; volume e codec podem alterar o resultado.</dd>
+ <dt>Preço</dt><dd>Último preço observado por modelo, sem portes. Cupões, vendedor e data podem mudar.</dd>
+</dl>
+<p class="small muted">Fontes: <a class="sourceLink" href="https://www.head-acoustics.com/mdaqs/" target="_blank" rel="noopener">HEAD acoustics</a> · <a class="sourceLink" href="https://www.soundguys.com/what-is-mdaqs-104949/" target="_blank" rel="noopener">SoundGuys</a></p>
+</dialog></body></html>
