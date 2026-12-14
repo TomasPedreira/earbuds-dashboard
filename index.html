@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Earbuds Lab</title>
-<link rel="stylesheet" href="styles.css?v=9">
-<script defer src="app.js?v=9"></script>
+<link rel="stylesheet" href="styles.css?v=10">
+<script defer src="app.js?v=10"></script>
 </head>
 <body>
 <header><div class="shell header">
@@ -28,8 +28,8 @@
       <div class="table-wrap" id="compareSummary"></div>
     </div>
     <div class="chart-panel">
-      <div class="plot-toolbar"><div class="segments" role="group" aria-label="Métrica acústica"><button id="freqTab" aria-pressed="true">Frequência</button><button id="mdaqTab" aria-pressed="false">Qualidade do som</button></div><button id="plotHelp" class="metric-context" data-metric="frequency" type="button">Como se mede?</button></div>
-      <div id="freqView"><div id="freqChart" class="chart"></div></div>
+      <div class="plot-toolbar"><div class="segments" role="group" aria-label="Métrica acústica"><button id="freqTab" aria-pressed="true">Equilíbrio tonal</button><button id="mdaqTab" aria-pressed="false">Qualidade do som</button></div><button id="plotHelp" class="metric-context" data-metric="frequency" type="button">Como se mede?</button></div>
+      <div id="freqView"><p class="freqNote">0 dB = nível a 1 kHz do próprio modelo. Sem nível sonoro absoluto (SPL).</p><div id="freqChart" class="chart"></div></div>
       <div id="mdaqView" hidden><div id="mdaqChart" class="chart"></div></div>
       <details class="sourceDetails"><summary>Fontes dos ensaios</summary><div id="freqSources"></div><div id="mdaqSources"></div></details>
     </div>

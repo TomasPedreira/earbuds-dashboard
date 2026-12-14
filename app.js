@@ -57,7 +57,7 @@ const definitions={
  timbre:{title:"Timbre",body:"Fidelidade do equilíbrio dos graves, médios e agudos e dos detalhes no tempo. Nota prevista de 1 a 5: quanto maior, melhor.",source:"https://www.head-acoustics.com/mdaqs/"},
  distortion:{title:"Limpeza do som",body:"Nota prevista de 1 a 5 para o som livre de distorção e ruído acrescentado. Quanto maior, mais limpo. Não indica uma percentagem de THD.",source:"https://www.head-acoustics.com/mdaqs/"},
  immersion:{title:"Imersão",body:"Nota prevista de 1 a 5 para a definição e localização dos sons no espaço. Quanto maior, melhor.",source:"https://www.head-acoustics.com/mdaqs/"},
- frequency:{title:"Resposta em frequência",body:"Graves, médios e agudos medidos em dB relativos a 1 kHz, de 20 Hz a 20 kHz. Mais dB numa frequência significa maior amplitude relativa, não melhor som. Curvas de laboratórios distintos são mostradas separadamente; as tracejadas são aproximadas ou de referência.",source:"https://www.soundguys.com/how-to-read-charts-23129/"},
+ frequency:{title:"Equilíbrio tonal",body:"Cada gráfico usa como zero a medição do próprio modelo a 1 kHz. Ex.: 55 → 60 dB aparece como +5; 80 → 75 dB aparece como −5. Os valores não indicam o SPL absoluto, o volume máximo nem superioridade. Ensaios de laboratórios diferentes podem divergir; curvas tracejadas são aproximadas ou de referência.",source:"https://www.soundguys.com/how-to-read-charts-23129/"},
  batteryANC:{title:"Bateria com ANC",body:"Horas anunciadas por carga dos auriculares com cancelamento ativo de ruído ligado, sem recargas na caixa."},
  batteryOff:{title:"Bateria sem ANC",body:"Horas anunciadas por carga com cancelamento ativo desligado, sem recargas na caixa."},
  batteryCase:{title:"Bateria com caixa",body:"Autonomia total anunciada incluindo as recargas na caixa. As condições de volume, codec e ANC podem variar."},
@@ -137,33 +137,29 @@ function normalizedSeries(m){
 function renderFreq(){
  const limit=20000,ticks=(smallScreen()?[20,100,250,1000,4000,10000,20000]:[20,50,100,250,500,1000,2000,4000,10000,20000]).filter(f=>f<=limit);
  const data=activeCompare.flatMap(m=>{const series=normalizedSeries(m);return series?[{m,series,points:series.hz.map((f,i)=>({f,v:series.values[i]})).filter(p=>p.f>=20&&p.f<=limit)}]:[]});
- const groups=new Map();for(const d of data){if(!groups.has(d.series.group))groups.set(d.series.group,[]);groups.get(d.series.group).push(d)}
  const values=data.flatMap(d=>d.points.map(p=>p.v).filter(v=>v!=null&&Number.isFinite(v)));
  const low=Math.min(-10,Math.floor(Math.min(...values,0)/10)*10),high=Math.max(10,Math.ceil(Math.max(...values,0)/10)*10);
- const W=smallScreen()?360:600,H=smallScreen()?235:300,l=smallScreen()?32:42,r=smallScreen()?13:17,t=28,b=smallScreen()?30:38,x=f=>l+Math.log(f/20)/Math.log(limit/20)*(W-l-r),y=v=>t+(high-v)/(high-low)*(H-t-b);
+ const W=smallScreen()?360:600,H=220,l=smallScreen()?32:42,r=smallScreen()?15:20,t=28,b=30,x=f=>l+Math.log(f/20)/Math.log(limit/20)*(W-l-r),y=v=>t+(high-v)/(high-low)*(H-t-b);
  const step=high-low>45?10:5,axisLabel=f=>f>=1000?String(f/1000).replace(".",",")+"k":String(f);
- function plot(group,list){
+ function plot({m,series,points}){
   const xBass=x(250),xTreble=x(4000),end=W-r,plotH=H-b-t;
-  let c='<rect class="band-bass" x="'+l+'" y="'+t+'" width="'+(xBass-l)+'" height="'+plotH+'"><title>Graves: 20–250 Hz</title></rect><rect class="band-treble" x="'+xTreble+'" y="'+t+'" width="'+(end-xTreble)+'" height="'+plotH+'"><title>Agudos: 4–20 kHz</title></rect><text class="band-label" x="'+((l+xBass)/2)+'" y="16" text-anchor="middle">Graves</text><text class="band-label" x="'+((xBass+xTreble)/2)+'" y="16" text-anchor="middle">Médios</text><text class="band-label" x="'+((xTreble+end)/2)+'" y="16" text-anchor="middle">Agudos</text><text x="0" y="12">dB</text><text x="'+(W-2)+'" y="'+(H-2)+'" text-anchor="end">Hz</text>';
+  let c='<rect class="band-bass" x="'+l+'" y="'+t+'" width="'+(xBass-l)+'" height="'+plotH+'"><title>Graves: 20–250 Hz</title></rect><rect class="band-treble" x="'+xTreble+'" y="'+t+'" width="'+(end-xTreble)+'" height="'+plotH+'"><title>Agudos: 4–20 kHz</title></rect><text class="band-label" x="'+((l+xBass)/2)+'" y="16" text-anchor="middle">Graves</text><text class="band-label" x="'+((xBass+xTreble)/2)+'" y="16" text-anchor="middle">Médios</text><text class="band-label" x="'+((xTreble+end)/2)+'" y="16" text-anchor="middle">Agudos</text><text x="0" y="12">dB rel.</text><text x="'+(W-2)+'" y="'+(H-2)+'" text-anchor="end">Hz</text>';
 
   for(let v=low;v<=high+.001;v+=step)c+='<line class="grid '+(v===0?'zero':'')+'" x1="'+l+'" x2="'+(W-r)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text text-anchor="end" x="'+(l-7)+'" y="'+(y(v)+4)+'">'+(v>0?"+":"")+v+'</text>';
   ticks.forEach(f=>{c+='<line class="grid" x1="'+x(f)+'" x2="'+x(f)+'" y1="'+t+'" y2="'+(H-b)+'"/><text x="'+x(f)+'" y="'+(H-16)+'" text-anchor="middle">'+axisLabel(f)+'</text>'});
   c+='<line class="band-edge" x1="'+xBass+'" x2="'+xBass+'" y1="'+t+'" y2="'+(H-b)+'"/><line class="band-edge" x1="'+xTreble+'" x2="'+xTreble+'" y1="'+t+'" y2="'+(H-b)+'"/>';
-  list.forEach(({m,series,points})=>{
+  {
     const col=color(m),dash=["shared","proxy","digitized"].includes(series.kind);
     const segments=[[]];for(const p of points){if(p.v==null||!Number.isFinite(p.v)){if(segments.at(-1).length)segments.push([])}else segments.at(-1).push(p)}
     for(const segment of segments.filter(s=>s.length>1))c+='<polyline class="responseLine" fill="none" stroke="'+col+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" '+(dash?'stroke-dasharray="6 4"':"")+' points="'+segment.map(p=>x(p.f)+","+y(p.v)).join(" ")+'"/>';
-    points.filter(p=>p.v!=null&&Number.isFinite(p.v)).forEach(p=>{c+='<circle class="responsePoint" cx="'+x(p.f)+'" cy="'+y(p.v)+'" r="2.6" fill="'+col+'"><title>'+esc(m.name+", "+p.f+" Hz: "+(series.kind==="digitized"?"≈ ":"")+dec(p.v)+" dB")+'</title></circle>'});
-  });
-  const labels=list.map(({m,series})=>{
-    const ref=series.kind==="proxy"?" (ref. Lightning)":series.kind==="shared"?" (partilhada)":series.kind==="digitized"?" (aprox.)":"";
-    const text=esc(m.name+ref),url=series.source;
-    return '<span>'+titleDot(m)+(url?'<a href="'+safeUrl(url)+'" target="_blank" rel="noopener" title="Abrir medição original">'+text+'</a>':text)+'</span>';
-  }).join("");
-  return '<section class="curveGroup"><div class="curveGroupHead">'+esc(cleanText(group)+" (dB ref. 1 kHz)")+'</div>'+plotBase(W,H,c,"Resposta em frequência, "+cleanText(group)+", 20 a "+limit+" Hz, dB relativos a 1 kHz")+'<div class="plotLegend">'+labels+'</div></section>';
+    points.filter(p=>p.v!=null&&Number.isFinite(p.v)).forEach(p=>{c+='<circle class="responsePoint" cx="'+x(p.f)+'" cy="'+y(p.v)+'" r="2.6" fill="'+col+'"><title>'+esc(m.name+", "+p.f+" Hz: "+(series.kind==="digitized"?"≈ ":"")+dec(p.v)+" dB relativos a 1 kHz")+'</title></circle>'});
+  }
+  const ref=series.kind==="proxy"?" (ref. Lightning)":series.kind==="shared"?" (partilhada)":series.kind==="digitized"?" (aprox.)":"";
+  const name=esc(m.name+ref);
+  return '<figure class="curveGroup"><figcaption class="curveGroupHead">'+titleDot(m)+(series.source?'<a href="'+safeUrl(series.source)+'" target="_blank" rel="noopener" title="Abrir medição original">'+name+'</a>':name)+'<span>'+esc(cleanText(series.group))+'</span></figcaption>'+plotBase(W,H,c,"Equilíbrio tonal de "+m.name+", dB relativos a 1 kHz do próprio modelo; não indica SPL absoluto")+'</figure>';
  }
  const missing=activeCompare.filter(m=>!normalizedSeries(m));
- $("freqChart").innerHTML=(data.length?[...groups].map(([group,list])=>plot(group,list)).join(""):empty("Sem curvas numéricas."))+missing.map(m=>'<p class="no-data">'+esc(m.name)+': '+(m.response?.source?curveLink(m,"Curva externa"):"sem curva publicada")+'</p>').join("");
+ $("freqChart").innerHTML=(data.length?data.map(plot).join(""):empty("Sem curvas numéricas."))+missing.map(m=>'<p class="no-data">'+esc(m.name)+': '+(m.response?.source?curveLink(m,"Curva externa"):"sem curva publicada")+'</p>').join("");
  $("freqSources").innerHTML=activeCompare.map(m=>'<div class="curveSource">'+titleDot(m)+'<b>'+esc(m.name)+'</b> <span class="condition">'+esc(curveStatus(m))+'</span>'+(curveInfo(m)?'<small>'+esc(cleanText(curveInfo(m)))+'</small>':"")+'<div class="curveLinks">'+curveLink(m,"Curva / fonte")+(m.response?.external?link(m.response.external,m.response.externalLabel||"Outro ensaio"):"")+(m.response?.variantEvidence?link(m.response.variantEvidence,"Variantes"):"")+'</div></div>').join("");
 }
 function renderMdaq(){
@@ -181,7 +177,7 @@ function renderSpec(){
  const fields=[
  ["Preço",m=>{let r=priceFor(m.name);return r?money(r.price)+(offerTag(r)?" ("+offerTag(r)+")":""):"—"},"price"],
  ["Encaixe",m=>m.fit],["ANC",m=>m.anc?"Sim":"Não","anc"],["Som global",m=>value(m.mdaqs?.[3]," / 5"),"overall"],
- ["Origem da curva",m=>curveStatus(m)+" / "+cleanText(m.response?.group||"—")],["Subgrave (32 Hz)",m=>value(m.frequency?.[0]," dB"),"frequency"],["Grave (63 Hz)",m=>value(m.frequency?.[1]," dB"),"frequency"],["Grave (125 Hz)",m=>value(m.frequency?.[2]," dB"),"frequency"],["Presença (3,15 kHz)",m=>value(m.frequency?.[3]," dB"),"frequency"],["Agudos (8 kHz)",m=>value(m.frequency?.[4]," dB"),"frequency"],["Timbre",m=>value(m.mdaqs?.[0]," / 5"),"timbre"],["Limpeza do som",m=>value(m.mdaqs?.[1]," / 5"),"distortion"],["Imersão",m=>value(m.mdaqs?.[2]," / 5"),"immersion"],["Diâmetro do driver",m=>value(m.driverMm," mm"),"driver"],["SPL máximo",m=>value(m.maxSPLdB," dB SPL"),"spl"],["Sensibilidade a 1 kHz",m=>value(m.sensitivityDbAt1kHz," dB SPL"),"sensitivity"],
+ ["Origem da curva",m=>curveStatus(m)+" / "+cleanText(m.response?.group||"—")],["Subgrave (32 Hz)",m=>value(m.frequency?.[0]," dB rel."),"frequency"],["Grave (63 Hz)",m=>value(m.frequency?.[1]," dB rel."),"frequency"],["Grave (125 Hz)",m=>value(m.frequency?.[2]," dB rel."),"frequency"],["Presença (3,15 kHz)",m=>value(m.frequency?.[3]," dB rel."),"frequency"],["Agudos (8 kHz)",m=>value(m.frequency?.[4]," dB rel."),"frequency"],["Timbre",m=>value(m.mdaqs?.[0]," / 5"),"timbre"],["Limpeza do som",m=>value(m.mdaqs?.[1]," / 5"),"distortion"],["Imersão",m=>value(m.mdaqs?.[2]," / 5"),"immersion"],["Diâmetro do driver",m=>value(m.driverMm," mm"),"driver"],["SPL máximo",m=>value(m.maxSPLdB," dB SPL"),"spl"],["Sensibilidade a 1 kHz",m=>value(m.sensitivityDbAt1kHz," dB SPL"),"sensitivity"],
  ["Graves face ao alvo RTINGS",m=>value(m.rtings?.[0]," dB"),"rtings"],["Agudos face ao alvo RTINGS",m=>value(m.rtings?.[1]," dB"),"rtings"],
  ["Bateria com ANC",m=>value(m.batteryANC," h"),"batteryANC"],["Bateria sem ANC",m=>value(m.batteryOff," h"),"batteryOff"],["Bateria com caixa",m=>value(m.batteryCase," h"),"batteryCase"],
  ["Bluetooth",m=>m.bluetooth,"bluetooth"],["Codecs",m=>m.codecs,"codecs"],["App / integração",m=>m.integration],["Carregamento",m=>m.charging],["Proteção IP",m=>m.ip,"ip"],["Notas técnicas",m=>m.notes||"—"]
