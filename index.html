@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Comparador independente de auriculares sem fios para iPhone, com preços portugueses, rankings e métricas acústicas.">
+  <title>Earbuds Lab · Portugal</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<header class="topbar"><div class="shell topinner">
+  <a class="brand" href="#overview" aria-label="Earbuds Lab, início"><span class="mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M4 17v-2a12 12 0 0 1 24 0v2M4 17h4v11H5a3 3 0 0 1-3-3v-4a4 4 0 0 1 2-4Zm24 0h-4v11h3a3 3 0 0 0 3-3v-4a4 4 0 0 0-2-4Z" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>earbuds<span class="brandaccent">lab.</span><small>PT / EUR</small></span></a>
+  <nav aria-label="Navegação"><a href="#overview">Visão geral</a><a href="#prices">Preços</a><a href="#rankings">Rankings</a><a href="#acoustics">Acústica</a><a href="#database">Dados</a></nav>
+  <span id="lastUpdate" class="update">A carregar…</span>
+</div></header>
+<main class="shell">
+  <div id="error" class="error" hidden role="alert"></div>
+  <section id="overview" class="hero">
+    <div><p class="eyebrow"><span class="statusdot"></span> COMPARADOR INDEPENDENTE · PORTUGAL</p>
+    <h1>O que vale<br>realmente o som?</h1>
+    <p class="lead">Compare preços históricos, qualidade acústica e funcionalidades relevantes para iPhone. Explore o ganho real antes de pagar mais.</p>
+    <div class="hero-actions"><a href="#rankings" class="button primary">Explorar rankings <span>→</span></a><a href="#acoustics" class="button secondary">Comparar medições</a></div></div>
+    <div class="hero-side"><span class="micro">PONTOS DE PARTIDA</span><div class="pick"><span class="badge mint">MELHOR GERAL</span><div><h2>AirPods Pro 3</h2><p>Integração Apple e vedação</p></div><b id="heroPro">209,00 €</b></div><div class="pick"><span class="badge cyan">MELHOR VALOR</span><div><h2>Sony WF-C710N</h2><p>Som medido muito bom</p></div><b id="heroSony">48,59 €</b></div><p id="heroNote" class="small">Preços registados, não cotações em tempo real.</p></div>
+  </section>
+  <section aria-label="Resumo dos dados" class="kpis"><article><span>MODELOS NO CATÁLOGO</span><strong id="modelCount">—</strong><small>inclui referências acústicas</small></article><article><span>OBSERVAÇÕES DE PREÇO</span><strong id="offerCount">—</strong><small>histórico conservado</small></article><article><span>COM MDAQS PUBLICADO</span><strong id="labCount">—</strong><small>laboratório, escala 1–5</small></article><article><span>ÚLTIMO REGISTO</span><strong id="dateCount">—</strong><small>data da observação, não do checkout</small></article></section>
+  <section id="prices" class="section"><div class="sectionHead"><div><p class="eyebrow">01 / MERCADO</p><h2>Preços e evolução</h2><p>Os mínimos por modelo e dia são calculados a partir dos registos, sem interpolação.</p></div><a class="button secondary compact" href="prices.csv" download>↓ CSV histórico</a></div>
+    <div class="panel">
+      <div class="controls">
+        <label>Pesquisar<input id="priceSearch" type="search" placeholder="Modelo ou loja"></label>
+        <label>Data<select id="priceDate"></select></label>
+        <label>Encaixe<select id="priceFit"><option value="">Todos</option><option value="sealed">Vedado</option><option value="open">Aberto</option></select></label>
+        <label>Preço máx. (€)<input id="priceMax" type="number" min="0" max="2000" placeholder="Sem limite"></label>
+        <label>Ofertas<select id="priceStatus"><option value="direct">Diretas observadas</option><option value="available">+ Marketplace</option><option value="all">Todos os registos</option></select></label>
+        <label>Ordenar<select id="priceSort"><option value="price">Preço produto</option><option value="total">Total mínimo</option><option value="model">Modelo</option><option value="date">Data recente</option></select></label>
+      </div>
+      <div class="two-col charts-row">
+        <div><div class="subHead"><h3>Melhores preços registados</h3><span class="hint">Por produto · filtros acima</span></div><div id="priceBars" class="barList"></div></div>
+        <div><div class="subHead"><h3>Histórico de um modelo</h3><label class="inline"><span class="sr-only">Modelo</span><select id="trendModel"></select></label></div><div id="trendChart" class="chart"></div><p class="caption">Preço do produto, sem portes; só dias com observações. Cupões expirados continuam no histórico.</p></div>
+      </div>
+      <div class="tableTop"><h3>Ofertas e disponibilidade</h3><span id="priceResultCount" class="hint"></span></div>
+      <div class="scroll"><table><thead><tr><th>Data</th><th>Modelo</th><th>Loja</th><th class="num">Produto</th><th class="num">Portes</th><th class="num">Total mín.</th><th>Estado / nota</th><th></th></tr></thead><tbody id="offers"></tbody></table></div>
+      <p class="caption">Total mínimo usa os portes anunciados; “—” significa desconhecido. Referências antigas, condicionais ou sem stock não equivalem a ofertas atuais. Confirme a loja e o total final.</p>
+    </div>
+  </section>
+  <section id="rankings" class="section"><div class="sectionHead"><div><p class="eyebrow">02 / DECISÃO</p><h2>Rankings configuráveis</h2><p>Notas editoriais separadas da medição laboratorial. Ajuste os pesos para refletir o que importa.</p></div><div class="segmented" role="group" aria-label="Tipo de ranking"><button id="modeGeneral" aria-pressed="true" class="active">Geral</button><button id="modeBudget" aria-pressed="false">Até 60 €</button><button id="modeAll" aria-pressed="false">Todos</button></div></div>
+    <div class="panel">
+      <div id="weights" class="weights" aria-label="Pesos dos critérios"></div><div class="tableTop"><div><b id="weightNote">Pesos normalizados</b><p class="caption">Critérios de 0–10; a nota de valor corresponde ao estudo de 14/12/2026 e não é recalculada automaticamente.</p></div><button id="resetWeights" class="button secondary compact">Repor pesos</button></div>
+      <div class="scroll"><table><thead><tr><th>#</th><th>Modelo / justificação</th><th class="num">Preço estudo</th><th class="num">Som</th><th class="num">iPhone</th><th class="num">ANC</th><th class="num">Bat.</th><th class="num">Uso</th><th class="num">Valor</th><th class="num">MDAQS</th><th class="num">Nota</th></tr></thead><tbody id="ranks"></tbody></table></div>
+      <p class="caption">As listas Geral/Budget conservam os 10 candidatos do estudo. Budget usa o preço do produto no estudo; o total pode ultrapassar 60 € após portes. “Todos” permite reordenar todos os avaliados. N/d = dado ausente. As notas com evidência provisória são estimativas, não ensaios.</p>
+    </div>
+  </section>
+  <section id="acoustics" class="section"><div class="sectionHead"><div><p class="eyebrow">03 / LABORATÓRIO</p><h2>Acústica e comparação</h2><p>Compare a resposta em frequência, o MDAQS e as especificações. Não confunda volume com fidelidade.</p></div></div>
+    <div class="panel"><div class="controls compareControls"><label>Modelo A<select id="modelA"></select></label><label>Modelo B<select id="modelB"></select></label><label>Modelo C (opcional)<select id="modelC"><option value="">—</option></select></label><button id="budgetCompare" class="button secondary compact">Pro 3 vs Sony vs CMF</button></div>
+      <div class="two-col charts-row"><div><h3>Resposta em frequência</h3><div id="freqChart" class="chart"></div><p class="caption">dB relativos à própria resposta a 1 kHz. Cinco pontos publicados, não uma curva contínua; ligações servem só para leitura. Mais subgrave não significa mais fidelidade.</p></div><div><h3>MDAQS · 1–5</h3><div id="mdaqChart" class="chart"></div><p class="caption">Maior é melhor; distorção é nota perceptiva, não THD%. Não inventamos medições para modelos não testados.</p></div></div>
+      <div class="scroll"><table><thead id="specHead"></thead><tbody id="specTable"></tbody></table></div>
+    </div>
+    <div class="panel scatterPanel"><div class="subHead"><div><h3>Preço vs. MDAQS</h3><p class="caption">Menor preço observado por modelo na data global mais recente em que foi registado; refere-se à amostra, não ao mercado total.</p></div><label class="inline">Preço máx. <select id="scatterCap"><option value="1000">Todos</option><option value="60">60 €</option><option value="100">100 €</option><option value="250">250 €</option></select></label></div><div id="scatterChart" class="chart largeChart"></div><p id="scatterLegend" class="caption"></p></div>
+  </section>
+  <section id="database" class="section"><div class="sectionHead"><div><p class="eyebrow">04 / DADOS</p><h2>Base de dados</h2><p>Ficheiros abertos, histórico de ofertas e fontes por modelo. A página pode funcionar sem servidor de aplicação.</p></div><div class="downloads"><a class="button primary compact" href="prices.csv" download>↓ Preços CSV</a><a class="button secondary compact" href="catalog.json" download>↓ Catálogo JSON</a></div></div><div class="panel"><div class="controls dbControls"><label>Procurar no catálogo<input type="search" id="catalogSearch" placeholder="Marca, modelo, codec…"></label><label>Dados acústicos<select id="catalogLab"><option value="">Todos</option><option value="true">Com MDAQS</option><option value="false">Sem MDAQS</option></select></label></div><div class="scroll"><table><thead><tr><th>Modelo</th><th>Encaixe</th><th>ANC</th><th>Bluetooth / codec</th><th class="num">Bat. ANC</th><th class="num">Bat. s/ ANC</th><th class="num">MDAQS</th><th>Fontes</th></tr></thead><tbody id="catalogTable"></tbody></table></div><div class="method"><h3>Metodologia &amp; limitações</h3><p><strong>Som:</strong> MDAQS publicado pelo SoundGuys/HEAD acoustics é uma previsão perceptiva baseada em medições; o algoritmo e configurações podem variar. Os Pro 2 têm fonte separada. Resposta laboratorial em dB normalizada a 1 kHz; valores RTINGS relativos a alvo próprio não são diretamente comparáveis. SPL máximo e THD% não disponíveis sob método comum. <a href="https://www.soundguys.com/what-is-mdaqs-104949/" target="_blank" rel="noopener">Sobre MDAQS ↗</a></p><p><strong>iPhone:</strong> AAC geralmente relevante; LDAC/aptX no Bluetooth convencional não são benefícios no iPhone. Autonomia é declarada e depende de ANC, volume e codec. Notas editoriais: som 45% ou 40%; iPhone 20% ou 15%; ANC 10% ou 5%; bateria 10%; utilização 10%; valor 5% ou 20%. Diferenças pequenas de notas são indicativas, não prova estatística.</p><p><strong>Preços:</strong> observações datadas de lojas e comparadores portugueses, sem garantia de disponibilidade atual. Os dados não são atualizados por scraping automático neste site. Fontes à distância de um clique.</p></div></div></section>
+</main><footer><div class="shell">EARBUDS LAB <span>· Pesquisa de produtos, não publicidade ou venda. Dados públicos; sem contas ou rastreadores.</span><a href="#overview">Voltar ao topo ↑</a></div></footer>
+<dialog id="detail"><div id="detailContent"></div><form method="dialog"><button class="button secondary">Fechar</button></form></dialog>
+</body></html>

@@ -1,2 +1,25 @@
-# earbuds-dashboard
-Dashboard de comparação de auriculares: preços em Portugal, métricas acústicas e rankings para iPhone.
+# Earbuds Lab · Portugal
+
+Dashboard estático, sem dependências e sem backend, para comparar auriculares intra-auriculares e abertos. Publicado através do GitHub Pages.
+
+## Estrutura
+
+- `prices.csv`: base de dados de observações de preços, separada do código. Preserva as observações antigas. Delimitador ponto e vírgula; UTF-8 BOM; valores em EUR com vírgula decimal. O preço de portes pode estar vazio (desconhecido) e portes anunciados podem ser um mínimo. Estados: observado, referência, indicativo, marketplace ou indisponível. Ofertas com cupões e prazo ficam identificadas na disponibilidade.
+- `catalog.json`: catálogo, fontes públicas, especificações e notas do estudo de 14/12/2026. A nota de valor está fixada nessa data. Campos sem dados são null. O MDAQS é de laboratório (escala de 1–5); a resposta em frequência está normalizada a 1 kHz. Não se deve confundir com os dB de ANC, nem THD%.
+- `index.html`, `styles.css`, `app.js`: interface, filtros, rankings e visualizações interativas. Não enviam dados para terceiros nem utilizam bibliotecas externas.
+
+## Atualizar os preços
+
+Adicionar novas observações datadas ao CSV. Não substituir nem eliminar registos anteriores. Manter o cabeçalho e os mesmos nomes de modelos usados no catálogo; identificadores de produto, estado da oferta, vendedor e URL ajudam a distinguir variações. A interface lê os ficheiros em cada abertura e apresenta a data de recolha. O site não executa scraping próprio, nem verifica stock em tempo real. Depois do commit no ramo de publicação, GitHub Pages volta a publicar os ficheiros por si.
+
+## Teste local
+
+```bash
+python3 -m http.server 8000
+```
+
+Abrir http://localhost:8000. Clique nos modelos para ver ficha e fontes. O botão de download permite obter a base de dados CSV/JSON.
+
+## Fontes
+
+As fichas dos fabricantes e os testes do SoundGuys e RTINGS estão ligados individualmente no catálogo. As avaliações editoriais são uma média ponderada de som, integração iPhone, ANC, bateria, utilização e valor. Não são medições físicas; diferenças pequenas são indicativas. Os preços são observações datadas e não garantias de compra.
