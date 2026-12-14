@@ -182,3 +182,14 @@ dialog dt{color:var(--muted)}dialog dd{margin:0;font-weight:550}dialog form{marg
 .coverage{margin:0 0 13px}.curve-status{font-weight:600}
 @media(max-width:720px){.curveSource{grid-template-columns:9px minmax(0,1fr);gap:4px 8px}.curveSource .sourceLink{grid-column:2;text-align:left}.curveSource .curveLinks{grid-column:2}.rankPrice small{font-size:10px}}
 #acoustics .charts-row{align-items:start}
+/* Factual overview and independent ranking metrics */
+.pick label select{margin-top:4px;font-size:15px;font-weight:650;height:42px}
+.pick .pick-price{margin-top:12px}
+.pick .quick-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 13px;margin-top:8px}
+.quick-metrics small{font-size:11px;color:var(--muted);display:block}.quick-metrics b{display:block;font-size:13px;font-weight:650;line-height:1.45;margin-top:3px}
+.delta-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:570px;gap:12px;margin:12px 0}
+.delta-list span{font-size:12px;color:var(--muted);display:block}.delta-list strong{font-size:22px;font-weight:680;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.rank-filter{display:flex;align-items:end;gap:12px;margin-bottom:20px}.rank-filter select{min-width:min(310px,82vw)}
+.rankRow:first-child .rankNumber,.rankScore strong{color:var(--ink)}.rankScore .barTrack span{background:#668f83}
+.editorial-detail{margin:12px 0}.editorial-detail p{font-size:13px}
+@media(max-width:720px){.delta-list strong{font-size:17px}.pick .quick-metrics{gap:5px 10px}}

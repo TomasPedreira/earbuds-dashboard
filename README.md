@@ -14,6 +14,8 @@ Cada modelo tem um objeto `response`: `kind` (measured, digitized, shared, proxy
 
 A página de preços abre nos últimos registos individuais por modelo; os filtros mantêm acesso a toda a série histórica. O catálogo e as fichas indicam a data, o estado e a fonte, e o ranking mantém os pesos e a nota de valor do estudo original mesmo quando o preço observado muda.
 
+O início apresenta apenas métricas e diferenças numéricas escolhidas pelo utilizador, sem recomendações. Rankings começam pela métrica publicada escolhida (MDAQS, autonomia ou preço); o ranking ponderado do estudo anterior continua disponível como opção explicitamente subjetiva.
+
 ## Atualizar os preços
 
 Adicionar novas observações datadas ao CSV. Não substituir nem eliminar registos anteriores. Manter o cabeçalho e os mesmos nomes de modelos usados no catálogo; identificadores de produto, estado da oferta, vendedor e URL ajudam a distinguir variações. A interface lê os ficheiros em cada abertura e apresenta a data de recolha. O site não executa scraping próprio, nem verifica stock em tempo real. Depois do commit no ramo de publicação, GitHub Pages volta a publicar os ficheiros por si.
