@@ -169,3 +169,16 @@ dialog dt{color:var(--muted)}dialog dd{margin:0;font-weight:550}dialog form{marg
   .weights{grid-template-columns:repeat(2,minmax(0,1fr))}.disclosure summary{padding:13px}.disclosureBody{padding:13px}.chart text{font-size:13px}
 }
 @media(max-width:360px){.update{font-size:10px}.shell{width:calc(100% - 24px)}nav{gap:16px}.rankHead{grid-template-columns:minmax(0,1fr) 73px 53px}.rankRow{grid-template-columns:18px minmax(0,1fr) 73px 53px}.rankName .note{line-height:1.35}}
+/* v3: provenance and consistent catalog coverage */
+.priceMeta{font-size:12px;color:var(--muted);margin:3px 0 7px;line-height:1.55}.priceMeta .sourceLink{font-size:11px}
+.rankPrice small,.note{display:block;color:var(--muted);font-size:11px;font-weight:450;margin-top:3px;white-space:normal}
+.curveSources{border-top:1px solid var(--line);margin-top:15px;padding-top:8px;display:grid;gap:4px}
+.curveSource{display:grid;grid-template-columns:9px minmax(0,1fr) auto;gap:8px;align-items:start;padding:7px 0;color:var(--muted);font-size:12px}
+.curveSource .legendDot{margin-top:4px}.curveSource b{color:var(--ink);font-weight:650}.curveSource small{display:block;font-size:11px;line-height:1.5;margin-top:2px}
+.curveSource .sourceLink{font-size:11px;text-align:right}.curveSource .curveLinks{display:flex;flex-direction:column;gap:3px}
+.curveGroup+.curveGroup{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+.curveGroupHead{font-size:12px;color:var(--muted);font-weight:650;margin-bottom:5px}
+.responsePoint:hover{r:5;stroke:#fff;stroke-width:1}
+.coverage{margin:0 0 13px}.curve-status{font-weight:600}
+@media(max-width:720px){.curveSource{grid-template-columns:9px minmax(0,1fr);gap:4px 8px}.curveSource .sourceLink{grid-column:2;text-align:left}.curveSource .curveLinks{grid-column:2}.rankPrice small{font-size:10px}}
+#acoustics .charts-row{align-items:start}

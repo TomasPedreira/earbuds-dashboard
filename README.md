@@ -8,6 +8,12 @@ Dashboard estático, sem dependências e sem backend, para comparar auriculares 
 - `catalog.json`: catálogo, fontes públicas, especificações e notas do estudo de 14/12/2026. A nota de valor está fixada nessa data. Campos sem dados são null. O MDAQS é de laboratório (escala de 1–5); a resposta em frequência está normalizada a 1 kHz. Não se deve confundir com os dB de ANC, nem THD%.
 - `index.html`, `styles.css`, `app.js`: interface, filtros, rankings e visualizações interativas. Não enviam dados para terceiros nem utilizam bibliotecas externas.
 
+## Cobertura de dados acústicos (v3)
+
+Cada modelo tem um objeto `response`: `kind` (measured, digitized, shared, proxy, external, missing), `group` (laboratório/método), `source`, `note` e, quando há dados numéricos, `hz` e `rawDb` ou `db`. O frontend calcula a resposta relativa a 1 kHz a partir dos valores brutos; `db` já está normalizado. O campo anterior `frequency` (cinco pontos) mantém compatibilidade com a ficha de especificações. O eixo da frequência é logarítmico e a banda inteira de 20 Hz a 20 kHz está disponível. Séries de laboratórios diferentes não se sobrepõem. Curvas digitalizadas a partir de gráficos calibrados são aproximadas e identificadas; pontos não legíveis ficam ausentes. Curvas externas não são reconstruídas sem dados; referências de uma variante diferente são assinaladas.
+
+A página de preços abre nos últimos registos individuais por modelo; os filtros mantêm acesso a toda a série histórica. O catálogo e as fichas indicam a data, o estado e a fonte, e o ranking mantém os pesos e a nota de valor do estudo original mesmo quando o preço observado muda.
+
 ## Atualizar os preços
 
 Adicionar novas observações datadas ao CSV. Não substituir nem eliminar registos anteriores. Manter o cabeçalho e os mesmos nomes de modelos usados no catálogo; identificadores de produto, estado da oferta, vendedor e URL ajudam a distinguir variações. A interface lê os ficheiros em cada abertura e apresenta a data de recolha. O site não executa scraping próprio, nem verifica stock em tempo real. Depois do commit no ramo de publicação, GitHub Pages volta a publicar os ficheiros por si.
