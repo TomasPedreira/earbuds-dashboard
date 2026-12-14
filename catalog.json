@@ -783,14 +783,14 @@
       "rankBudget": null,
       "mdaqs": [
         4.9,
-        null,
+        3.2,
         4.2,
         4.8
       ],
       "frequency": null,
       "rtings": null,
       "evidence": "lab",
-      "notes": "Score de distorção não recuperado na fonte.",
+      "notes": null,
       "driverMm": null,
       "maxSPLdB": null,
       "sensitivityDbAt1kHz": null,
@@ -801,7 +801,8 @@
         "note": "A curva está publicada; não encontrei valores brutos públicos verificáveis para reconstruí-la. Ver gráfico comparativo original.",
         "external": "https://graph.headphones.com/items/bose/qc-ultra-buds-gen-2",
         "externalLabel": "Outro ensaio"
-      }
+      },
+      "mdaqSource": "https://www.soundguys.com/sony-wf-1000xm6-vs-bose-quietcomfort-ultra-2-152873/"
     },
     {
       "name": "Technics EAH-AZ100",
@@ -2187,7 +2188,7 @@
         -5
       ],
       "evidence": "referência",
-      "notes": null,
+      "notes": "Som: ensaio conjunto de ambas as variantes (não são dois testes independentes).",
       "driverMm": null,
       "maxSPLdB": null,
       "sensitivityDbAt1kHz": null,
@@ -2263,7 +2264,8 @@
         "source": "https://www.soundguys.com/product/apple-airpods-5-with-wireless-charging-case/",
         "note": "Medição da variante de caixa wireless. SoundGuys avaliou ambas em conjunto e descreveu equivalência acústica; não é ensaio independente da versão USB-C.",
         "variantEvidence": "https://www.soundguys.com/apple-airpods-5-review-163483/"
-      }
+      },
+      "mdaqSource": "https://www.soundguys.com/apple-airpods-5-review-163483/"
     },
     {
       "name": "AirPods 5 wireless",

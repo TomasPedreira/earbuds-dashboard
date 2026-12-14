@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Earbuds Lab</title>
-<link rel="stylesheet" href="styles.css?v=8">
-<script defer src="app.js?v=7"></script>
+<link rel="stylesheet" href="styles.css?v=9">
+<script defer src="app.js?v=9"></script>
 </head>
 <body>
 <header><div class="shell header">
@@ -28,10 +28,10 @@
       <div class="table-wrap" id="compareSummary"></div>
     </div>
     <div class="chart-panel">
-      <div class="plot-toolbar"><div class="segments" role="group" aria-label="Métrica acústica"><button id="freqTab" aria-pressed="true">Frequência</button><button id="mdaqTab" aria-pressed="false">MDAQS</button></div><select id="freqRange" aria-label="Banda de frequência"><option value="10000">20 Hz – 10 kHz</option><option value="20000">20 Hz – 20 kHz</option></select></div>
+      <div class="plot-toolbar"><div class="segments" role="group" aria-label="Métrica acústica"><button id="freqTab" aria-pressed="true">Frequência</button><button id="mdaqTab" aria-pressed="false">Qualidade do som</button></div><button id="plotHelp" class="metric-context" data-metric="frequency" type="button">Como se mede?</button></div>
       <div id="freqView"><div id="freqChart" class="chart"></div></div>
       <div id="mdaqView" hidden><div id="mdaqChart" class="chart"></div></div>
-      <details class="sourceDetails"><summary>Fontes e método</summary><div id="freqSources"></div><div id="mdaqSources"></div><p>Resposta em dB relativos a 1 kHz, frequência em escala logarítmica. Os ensaios em equipamentos diferentes são separados. As curvas aproximadas ou de referência são tracejadas. Bandas indicativas: graves 20–250 Hz, médios 250 Hz–4 kHz e agudos 4–20 kHz (<a href="https://www.soundguys.com/compare/?products=bose-quietcomfort-headphones-2nd-gen%2Cbose-quietcomfort-ultra-1st-gen" target="_blank" rel="noopener">SoundGuys</a>).</p><p><a href="https://www.soundguys.com/what-is-mdaqs-104949/" target="_blank" rel="noopener">MDAQS</a>: estimativa laboratorial de qualidade sonora percebida, 1–5. Distorção é uma nota de perceção, não THD%. Não mede ANC.</p></details>
+      <details class="sourceDetails"><summary>Fontes dos ensaios</summary><div id="freqSources"></div><div id="mdaqSources"></div></details>
     </div>
   </div>
   <div id="specSection" class="spec-section"><h2>Especificações</h2><div class="table-wrap" id="specWrap"><table class="spec-table"><thead id="specHead"></thead><tbody id="specTable"></tbody></table></div></div>
@@ -41,50 +41,38 @@
   <div class="filter-row">
     <label class="search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="catalogSearch" type="search" placeholder="Pesquisar auriculares" aria-label="Pesquisar auriculares"></label>
     <label class="budget-control"><span>Até</span><input id="catalogBudget" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Sem limite" aria-label="Preço máximo no catálogo"><span>€</span><button type="button" class="clear-budget" id="clearCatalogBudget" aria-label="Limpar orçamento no catálogo" hidden>×</button></label>
-    <select id="catalogFit" aria-label="Tipo de encaixe"><option value="">Qualquer encaixe</option><option value="sealed">Vedado</option><option value="open">Aberto</option></select>
-    <select id="catalogSort" aria-label="Ordenar por"><option value="mdaq">Som (MDAQS)</option><option value="price">Preço ↑</option><option value="batteryANC">Bateria ANC</option><option value="batteryOff">Bateria sem ANC</option><option value="name">Nome A–Z</option></select>
+    <select id="catalogFit" aria-label="Tipo de encaixe"><option value="">Todos os encaixes</option><option value="sealed">Vedado</option><option value="open">Aberto</option></select>
+    <select id="catalogSort" aria-label="Ordenar por"><option value="mdaq">Qualidade do som</option><option value="price">Preço ↑</option><option value="batteryANC">Bateria ANC</option><option value="batteryOff">Bateria sem ANC</option><option value="name">Nome A–Z</option></select>
   </div>
-  <div id="catalogList"><div class="table-wrap"><table class="catalog-table"><thead><tr><th>Modelo</th><th class="num">Preço</th><th class="num">MDAQS <small>/ 5</small></th><th class="num">ANC <small>h</small></th><th><span class="sr-only">Comparar</span></th></tr></thead><tbody id="catalogTable"></tbody></table></div><button id="showMore" class="link-button">Ver todos</button></div>
+  <div id="catalogList"><div class="table-wrap"><table class="catalog-table"><thead><tr><th>Modelo</th><th class="num">Preço</th><th class="num"><button class="metric-help" data-metric="overall" type="button">Som previsto / 5 <sup>?</sup></button></th><th class="num"><button class="metric-help" data-metric="batteryANC" type="button">Bateria ANC <sup>?</sup></button></th><th><span class="sr-only">Comparar</span></th></tr></thead><tbody id="catalogTable"></tbody></table></div><button id="showMore" class="link-button">Ver todos</button></div>
   <div id="catalogPlot" hidden><div id="scatterChart" class="chart"></div><div id="scatterSelection" aria-live="polite"></div></div>
-  <div class="catalog-foot"><span>Preços registados, sem portes · MDAQS de ensaio publicado</span><a href="catalog.json" download>JSON ↓</a></div>
+  
 </section>
 <section id="rankings" class="view" hidden>
-  <div class="heading"><h1>Rankings</h1><button id="metricGuide" class="guide-button">Guia das métricas <span aria-hidden="true">ⓘ</span></button></div>
+  <div class="heading"><h1>Rankings</h1></div>
   <div class="filter-row rank-controls">
     <select id="rankMetric" aria-label="Métrica do ranking">
-      <optgroup label="Som · MDAQS">
-        <option value="overall">MDAQS global</option><option value="timbre">Timbre</option><option value="distortion">Distorção</option><option value="immersion">Imersão</option>
+      <optgroup label="Qualidade do som">
+        <option value="overall">Som global</option><option value="timbre">Timbre</option><option value="distortion">Limpeza do som</option><option value="immersion">Imersão</option>
       </optgroup>
       <optgroup label="Autonomia e preço">
         <option value="batteryANC">Bateria com ANC</option><option value="batteryOff">Bateria sem ANC</option><option value="batteryCase">Bateria com caixa</option><option value="price">Preço</option>
       </optgroup>
     </select>
     <label class="budget-control"><span>Até</span><input id="rankingBudget" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Sem limite" aria-label="Preço máximo nos rankings"><span>€</span><button type="button" class="clear-budget" id="clearRankBudget" aria-label="Limpar orçamento nos rankings" hidden>×</button></label>
+    <span id="metricExplain" class="metric-inline"></span>
   </div>
-  <div id="metricExplain" class="metric-explain"></div>
   <div class="rank-head"><span>Top 10</span><span>Modelo</span><span class="rank-price-head" id="rankPriceHead">Preço</span><span id="rankMeasureHead"></span><span class="sr-only">Comparar</span></div>
   <div id="rankingList" aria-live="polite"></div>
   <p class="rank-foot" id="rankFoot"></p>
 </section>
 <section id="prices" class="view" hidden>
   <div class="heading"><h1>Preços</h1><a class="subtle" href="prices.csv" download>CSV ↓</a></div>
-  <div class="price-toolbar"><select id="trendModel" aria-label="Modelo para consultar preços"></select><select id="priceDate" aria-label="Data das ofertas"></select><select id="priceStatus" aria-label="Tipo de oferta"><option value="direct">Lojas diretas</option><option value="available">+ Marketplace</option><option value="all">Todos os registos</option></select></div>
-  <div class="price-grid"><div><h2>Ofertas</h2><div id="offers"></div></div><div class="price-chart"><h2>Histórico</h2><div id="trendChart" class="chart"></div><p class="muted small">Mínimo diário registado, sem portes.</p></div></div>
+  <div class="price-toolbar"><select id="trendModel" aria-label="Modelo para consultar preços"></select></div>
+  <div class="price-grid"><div><h2>Ofertas</h2><div id="offers"></div></div><div class="price-chart"><h2>Menor preço por dia</h2><div id="trendChart" class="chart"></div></div></div>
 </section>
 </main>
-<footer class="shell footer"><span id="lastUpdate"></span><span>Dados <a href="catalog.json" download>JSON</a> · <a href="prices.csv" download>CSV</a></span></footer>
+<footer class="shell footer"><span>Base de dados</span><a href="catalog.json" download>JSON</a><a href="prices.csv" download>CSV</a></footer>
 <dialog id="detail"><div class="dialog-top"><h2 id="detailTitle"></h2><button class="icon" id="closeDetail" aria-label="Fechar ficha">×</button></div><div id="detailContent"></div></dialog>
-<dialog id="metricsDialog"><div class="dialog-top"><h2>Guia das métricas</h2><button class="icon" id="closeMetrics" aria-label="Fechar guia">×</button></div>
-<p class="guide-intro"><strong>MDAQS (1–5)</strong> estima como ouvintes avaliariam o som, a partir de gravações feitas em laboratório. Valores maiores representam uma melhor perceção prevista, não uma preferência garantida.</p>
-<dl class="guide-terms">
- <dt>Global</dt><dd>Combina timbre, distorção e imersão num único resultado. Não considera preço, bateria nem ANC.</dd>
- <dt>Timbre</dt><dd>Fidelidade do equilíbrio de graves, médios e agudos e dos detalhes temporais do áudio.</dd>
- <dt>Distorção</dt><dd>Limpeza do sinal perante distorções e ruído acrescentado. 5 é melhor; não é uma percentagem de THD.</dd>
- <dt>Imersão</dt><dd>Precisão e definição da localização das fontes sonoras no espaço.</dd>
- <dt>Resposta em frequência</dt><dd>Quanto cada frequência é reforçada ou atenuada face a 1 kHz. Mais dB numa frequência significa mais amplitude relativa, não melhor som nem maior volume máximo.</dd>
- <dt>ANC</dt><dd>Cancelamento ativo de ruído exterior. Autonomia com ANC em horas não mede a eficácia do cancelamento.</dd>
- <dt>Autonomia</dt><dd>Tempo anunciado por carga dos auriculares. Com caixa inclui recargas; volume e codec podem alterar o resultado.</dd>
- <dt>Preço</dt><dd>Último preço observado por modelo, sem portes. Cupões, vendedor e data podem mudar.</dd>
-</dl>
-<p class="small muted">Fontes: <a class="sourceLink" href="https://www.head-acoustics.com/mdaqs/" target="_blank" rel="noopener">HEAD acoustics</a> · <a class="sourceLink" href="https://www.soundguys.com/what-is-mdaqs-104949/" target="_blank" rel="noopener">SoundGuys</a></p>
-</dialog></body></html>
+<dialog id="metricDialog"><div class="dialog-top"><h2 id="metricTitle"></h2><button class="icon" id="closeMetric" aria-label="Fechar explicação">×</button></div><p id="metricBody"></p><div id="metricSource"></div></dialog>
+</body></html>
