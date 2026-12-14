@@ -8,9 +8,9 @@ const readNum=s=>s==null||String(s).trim()===""?null:Number(String(s).replace(",
 const fmtDate=s=>{if(!s)return "—";const p=s.split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:s};
 const safeUrl=url=>{try{const u=new URL(url);return /^https?:$/.test(u.protocol)?esc(u.href):"#"}catch{return "#"}};
 const link=(url,label)=>url?'<a class="sourceLink" href="'+safeUrl(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' →</a>':"—";
-const modelBtn=name=>'<button class="modelLink" data-model="'+esc(name)+'">'+esc(name)+'</button>';
+const modelBtn=name=>'<button class="model-link" data-model="'+esc(name)+'">'+esc(name)+'</button>';
 const empty=message=>'<div class="empty">'+esc(message)+'</div>';
-const colors=["#4d6aa9","#398775","#c18442"];
+const colors=["#2864c7","#c66a36","#178678"];
 let db, models, rows, latest, mode="general", weights=[], activeCompare=[];
 function parseCSV(input){
   const text=input.replace(/^\uFEFF/,"");let cells=[],field="",quoted=false,results=[];
@@ -51,95 +51,43 @@ function stateChip(row){return '<span class="state '+esc(norm(row.estado))+'">'+
 function fillSelect(id,items,selected,optional=false){const el=$(id);el.innerHTML=(optional?'<option value="">—</option>':"")+items.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");el.value=selected??items[0]??""}
 function legend(list){return '<div class="plotLegend">'+list.map((m,i)=>'<span><span class="legendDot" style="background:'+colors[Math.max(0,activeCompare.indexOf(m))]+'"></span>'+esc(m.name)+'</span>').join("")+'</div>'}
 function plotBase(w,h,content,aria){return '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(aria)+'" xmlns="http://www.w3.org/2000/svg">'+content+'</svg>'}
-function paintHero(){
-  $("modelCount").textContent=db.models.length;$("offerCount").textContent=rows.length;$("labCount").textContent=db.models.filter(m=>m.response?.db||m.response?.rawDb).length;
-  $("lastUpdate").textContent="Dados de "+fmtDate(latest).slice(0,5);
-  const a=getModel($("quickA").value),b=getModel($("quickB").value);if(!a||!b)return;
-  const pa=priceFor(a.name),pb=priceFor(b.name);
-  const paint=(m,row,price,meta,mdaq,battery,fit)=>{
-    $(price).textContent=row?money(row.price):"—";
-    $(meta).textContent=row?priceMeta(row)+(norm(row.disponibilidade).includes("off10")?" · OFF10":""):"Sem preço registado";
-    $(mdaq).textContent=m.mdaqs?.[3]==null?"—":dec(m.mdaqs[3])+" / 5";
-    $(battery).textContent=!m.anc?"Sem ANC":m.batteryANC==null?"—":dec(m.batteryANC)+" h";
-    $(fit).textContent=m.fit;
-  };
-  paint(a,pa,"heroPro","pickProMeta","heroProScore","quickABattery","quickAFit");
-  paint(b,pb,"heroSony","pickSonyMeta","heroSonyScore","quickBBattery","quickBFit");
-  const sign=(v,d=1,unit="")=>v==null?"—":(v>0?"+":"")+dec(v,d)+unit;
-  const x=pa&&pb?pb.price-pa.price:null,y=a.mdaqs?.[3]!=null&&b.mdaqs?.[3]!=null?b.mdaqs[3]-a.mdaqs[3]:null,z=a.anc&&b.anc&&a.batteryANC!=null&&b.batteryANC!=null?b.batteryANC-a.batteryANC:null;
-  $("heroNote").innerHTML=[["Preço",x==null?"—":(x>0?"+":"")+money(x)],["MDAQS",sign(y)],["Autonomia ANC",sign(z,1," h")]].map(([k,v])=>'<div><span>'+k+'</span><strong>'+esc(v)+'</strong></div>').join("");
+let third=false, budgetOnly=false, showAll=false, currentCatalog=[], scatterModel=null;
+const fit=m=>m.fit==="Aberto"?"Aberto":"Vedado";
+const h=n=>Number.isFinite(n)?dec(n,Number.isInteger(n)?0:1)+" h":"—";
+const val=(n,unit="")=>n==null?"—":dec(n)+unit;
+const color=m=>colors[activeCompare.indexOf(m)];
+const titleDot=m=>'<span class="legendDot" style="background:'+color(m)+'"></span>';
+const signed=(n,format)=>Math.abs(n)<1e-8?format(0):(n>0?"+":"−")+format(Math.abs(n));
+const selectedNames=()=>["modelA","modelB",...(third?["modelC"]:[])].map(id=>$(id).value).filter(Boolean);
+const dateShort=s=>fmtDate(s).slice(0,5);
+const selectName=(id,defaultValue)=>fillSelect(id,db.models.map(m=>m.name).sort((a,b)=>a.localeCompare(b,"pt")),defaultValue);
+function syncChoices(){
+ const ids=third?["modelA","modelB","modelC"]:["modelA","modelB"];
+ const used=ids.map(id=>$(id).value);
+ ids.forEach((id,i)=>Array.from($(id).options).forEach(o=>o.disabled=used.some((n,j)=>j!==i&&n===o.value)));
 }
-function filterPrices(){
- const q=norm($("priceSearch").value),date=$("priceDate").value,fit=$("priceFit").value,max=readNum($("priceMax").value),kind=$("priceStatus").value,sort=$("priceSort").value;
- const eligible=rows.filter(r=>allowed(r,kind)&&(!(date==="latest")||!expired(r)));
- const latestByModel=new Map();
- if(date==="latest")for(const r of eligible)if(!latestByModel.has(r.modelo)||r.data>latestByModel.get(r.modelo))latestByModel.set(r.modelo,r.data);
- return eligible.filter(r=>(date==="all"||(date==="latest"?r.data===latestByModel.get(r.modelo):r.data===date))&&(!q||norm([r.modelo,r.loja,r.disponibilidade].join(" ")).includes(q))&&(!fit||(fit==="open")===(getModel(r.modelo)?.fit==="Aberto"))&&(max==null||r.price<=max)).sort((a,b)=>sort==="model"?a.modelo.localeCompare(b.modelo):sort==="date"?b.data.localeCompare(a.data)||a.price-b.price:sort==="total"?(total(a)??Infinity)-(total(b)??Infinity)||a.price-b.price:a.price-b.price);
+function setThird(on){
+ third=on;$("thirdSelect").hidden=!on;$("addThird").hidden=on;
+ if(on&&selectedNames().slice(0,2).includes($("modelC").value))$("modelC").value=db.models.find(m=>![ $("modelA").value,$("modelB").value ].includes(m.name)).name;
+ syncChoices();renderCompare();
 }
-function renderPrices(){
- const rr=filterPrices();
- $("priceResultCount").textContent=rr.length+" registos · "+new Set(rr.map(x=>x.modelo)).size+" modelos";
- $("offers").innerHTML=rr.length?rr.map(r=>'<article class="offerRow"><div>'+modelBtn(r.modelo)+'<div class="offerStore">'+esc(r.loja)+' · '+fmtDate(r.data)+'</div></div><div class="offerNote">'+stateChip(r)+esc(r.disponibilidade)+'</div><div class="offer-price"><b>'+money(r.price)+'</b><small>'+(r.shipping==null?'Portes por confirmar':r.shipping===0?'Portes anunciados 0 €':money(r.shipping)+' portes · '+money(total(r))+' mín.')+'</small></div>'+link(r.url,"Loja")+'</article>').join(""):empty("Nenhum registo corresponde aos filtros.");
- const minima=minByModel(rr).sort((a,b)=>a.price-b.price).slice(0,8);const max=Math.max(...minima.map(r=>r.price),1);
- $("priceBars").innerHTML=minima.length?minima.map(r=>'<div class="barRow"><button title="'+esc(r.modelo)+'" data-model="'+esc(r.modelo)+'">'+esc(r.modelo)+'</button><div class="barTrack" title="'+esc(money(r.price))+'"><span style="width:'+100*r.price/max+'%"></span></div><b>'+money(r.price)+'</b></div>').join(""):empty("Sem preços com estes filtros");
- renderTrend();
-}
-function renderTrend(){
- let name=$("trendModel").value,kind=$("priceStatus").value;
- const hist=rows.filter(r=>r.modelo===name&&allowed(r,kind));const dayMin=new Map();for(const r of hist){if(!dayMin.has(r.data)||dayMin.get(r.data).price>r.price)dayMin.set(r.data,r)}
- let points=[...dayMin.values()].sort((a,b)=>a.data.localeCompare(b.data)); if(!points.length){$("trendChart").innerHTML=empty("Sem observações deste modelo para o tipo de oferta selecionado.");return}
- const W=540,H=238,l=63,r=18,t=22,b=38,low=Math.max(0,Math.floor(Math.min(...points.map(x=>x.price))*.93/5)*5),high=Math.ceil(Math.max(...points.map(x=>x.price))*1.07/5)*5||5;
- const start=Date.parse(points[0].data),end=Date.parse(points.at(-1).data);const x=i=>points.length===1?(l+W-r)/2:l+(Date.parse(points[i].data)-start)/(end-start||1)*(W-l-r),y=price=>H-b-(price-low)/(high-low||1)*(H-t-b);
- let c="";for(let i=0;i<5;i++){let p=low+i*(high-low)/4;let yy=y(p);c+='<line class="grid" x1="'+l+'" x2="'+(W-r)+'" y1="'+yy+'" y2="'+yy+'"/><text x="'+(l-7)+'" y="'+(yy+4)+'" text-anchor="end">'+esc(money(p))+'</text>'}
- c+='<polyline fill="none" stroke="'+colors[0]+'" stroke-width="2.7" points="'+points.map((a,i)=>x(i)+","+y(a.price)).join(" ")+'"/>';
- points.forEach((a,i)=>{const xx=x(i),yy=y(a.price);c+='<circle cx="'+xx+'" cy="'+yy+'" r="5" fill="'+colors[0]+'"><title>'+esc(fmtDate(a.data)+" · "+money(a.price)+" · "+a.loja)+'</title></circle>';if(points.length<=12||i===0||i===points.length-1||i%Math.ceil(points.length/8)===0)c+='<text x="'+xx+'" y="'+(H-13)+'" text-anchor="middle">'+esc(fmtDate(a.data).slice(0,5))+'</text>';if(points.length<=5)c+='<text x="'+xx+'" y="'+Math.max(14,yy-10)+'" text-anchor="middle" style="font-weight:700;fill:#0c7959">'+esc(money(a.price))+'</text>'});
- $("trendChart").innerHTML=plotBase(W,H,c,"Mínimo diário de "+name+"; "+points.map(a=>fmtDate(a.data)+": "+money(a.price)).join("; "));
-}
-function resetWeights(){weights=[...db.weights[mode==="budget"?"budget":"general"]];drawWeights();renderRanks()}
-function drawWeights(){
- $("weights").innerHTML=db.criteria.map((s,i)=>'<div class="weightBox"><label for="weight'+i+'">'+esc(s)+' <output id="out'+i+'">'+weights[i]+'%</output></label><input id="weight'+i+'" type="range" min="0" max="100" step="5" value="'+weights[i]+'"></div>').join("");
- db.criteria.forEach((s,i)=>$("weight"+i).addEventListener("input",e=>{weights[i]=Number(e.target.value);renderRanks()}));
-}
-function score(m){let den=weights.reduce((a,b)=>a+b,0);if(!den)return null;return m.ratings.reduce((a,b,i)=>a+b*weights[i],0)/den}
-function renderRanks(){
- const den=weights.reduce((a,b)=>a+b,0);for(let i=0;i<6;i++)$("out"+i).textContent=den?dec(100*weights[i]/den,0)+"%":"0%";
- $("weightNote").textContent=den?"Pesos normalizados · total 100%":"Selecione pelo menos um peso";
- const metric=$("rankingMetric").value||"mdaq",editorial=metric==="editorial";
- $("weightDisclosure").hidden=!editorial;
- const specs={
-  mdaq:{title:"MDAQS / 5",max:5,value:m=>m.mdaqs?.[3],format:v=>dec(v),info:m=>m.response?.kind==="shared"?"Medição partilhada / valores iguais publicados":m.name==="AirPods Pro 2 USB-C"?"MDAQS publicado em fonte separada":m.fit,caption:"MDAQS global publicado (1–5), não avaliação de compra. Empates têm a mesma posição; ensaios e configurações podem variar.",},
-  batteryANC:{title:"Autonomia ANC",value:m=>m.anc?m.batteryANC:null,format:v=>dec(v)+" h",info:m=>m.fit,caption:"Autonomia com ANC conforme especificações anunciadas; volume, codec e condições de ensaio podem variar."},
-  batteryOff:{title:"Autonomia sem ANC",value:m=>m.batteryOff,format:v=>dec(v)+" h",info:m=>m.fit,caption:"Autonomia declarada sem ANC; volume, codec e condições de ensaio podem variar."},
-  price:{title:"Preço",value:m=>priceFor(m.name)?.price,format:v=>money(v),info:m=>m.fit,caption:"Preço registado por produto, sem portes; data e condições individuais por loja. Ordenação crescente."},
-  editorial:{title:"Nota / 10",max:10,value:score,format:v=>dec(Math.round((v+1e-8)*10)/10),info:m=>m.summary,caption:"Notas subjetivas do estudo de 14/12/2026, não medições; pesos ajustáveis. A nota de valor e a lista budget mantêm o estudo original. A classificação não é um ensaio laboratorial."}
- };
- const metricSpec=specs[metric]||specs.mdaq;
- $("rankMetricHead").textContent=metricSpec.title;
- $("rankCaption").textContent=metricSpec.caption+(editorial?"":" Modelos sem a métrica ficam fora; o filtro até 60 € usa o último preço observado sem portes.");
- let list=editorial?db.models.filter(m=>m.ratings&&(mode==="all"||(mode==="budget"?m.rankBudget:m.rankGeneral))):db.models.filter(m=>metricSpec.value(m)!=null&&(mode!=="budget"||((priceFor(m.name)?.price??Infinity)<=60)));
- list.sort((a,b)=>(metric==="price"?metricSpec.value(a)-metricSpec.value(b):(metricSpec.value(b)??0)-(metricSpec.value(a)??0))||a.name.localeCompare(b.name));
- if(!editorial&&mode!=="all")list=list.slice(0,10);
- const max=metricSpec.max??Math.max(...list.map(metricSpec.value).filter(v=>v!=null),1);
- let prev=null,rank=0;
- $("ranks").innerHTML=list.length?list.map((m,i)=>{
-   const v=metricSpec.value(m),p=priceFor(m.name);if(i===0||v!==prev)rank=i+1;prev=v;
-   const note=editorial?metricSpec.info(m):[metricSpec.info(m),metric==="mdaq"&&m.labSource?link(m.labSource,"Ensaio"):metric.startsWith("battery")&&m.specSource?link(m.specSource,"Ficha"):""].filter(Boolean);
-   const desc=editorial?esc(note):esc(note[0]||"")+(note[1]?" · "+note[1]:"");
-   return '<article class="rankRow"><span class="rankNumber">'+String(rank).padStart(2,"0")+'</span><div class="rankName">'+modelBtn(m.name)+(editorial&&m.evidence==="provisória"?' <span class="state indicativo">Provisório</span>':"")+'<span class="note">'+desc+'</span></div><div class="rankPrice">'+money(p?.price??m.studyPrice)+'<small>'+esc(p?priceMeta(p,false):"Preço estudo")+'</small></div><div class="rankScore"><strong>'+(v==null?"—":metricSpec.format(v))+'</strong>'+(metric==="price"?"":'<div class="barTrack" aria-hidden="true"><span style="width:'+((v??0)/max*100)+'%"></span></div>')+'</div></article>'
- }).join(""):empty("Sem dados de acordo com os filtros.");
-}
-function selectMode(newMode){mode=newMode;for(const k of ["General","Budget","All"]){const active=k.toLowerCase()===mode;$("mode"+k).classList.toggle("active",active);$("mode"+k).setAttribute("aria-pressed",active)}resetWeights()}
 function renderCompare(){
- activeCompare=[...new Set(["modelA","modelB","modelC"].map(id=>$(id).value).filter(Boolean))].map(getModel).filter(Boolean);
- renderCompareSummary();renderFreq();renderMdaq();renderSpec();
+ syncChoices();activeCompare=[...new Set(selectedNames())].map(getModel).filter(Boolean);renderSummary();renderFreq();renderMdaq();renderSpec();renderCatalog();
 }
-function renderCompareSummary(){
- const list=activeCompare;
- $("compareSummary").style.setProperty("--columns",list.length||1);
- $("compareSummary").innerHTML=list.map((m,i)=>{
-  const p=priceFor(m.name),bat=m.batteryANC==null?"—":dec(m.batteryANC)+" h";
-  return '<article class="compare-item"><span class="legendDot" style="background:'+colors[i]+'"></span>'+modelBtn(m.name)+'<span class="compare-price">'+(p?money(p.price):"—")+'</span><div class="priceMeta">'+esc(priceMeta(p))+(p?' · '+link(p.url,"Loja"):"")+'</div><dl><dt>MDAQS</dt><dd>'+(m.mdaqs?.[3]==null?"Sem dados":dec(m.mdaqs[3])+" / 5")+'</dd><dt>Encaixe</dt><dd>'+esc(m.fit)+'</dd><dt>Bateria (ANC)</dt><dd>'+(m.anc?bat:"Sem ANC")+'</dd><dt>Bode</dt><dd>'+esc(curveStatus(m))+'</dd></dl></article>'
- }).join("");
+function renderSummary(){
+ const list=activeCompare,p=list.map(m=>priceFor(m.name)),delta=list.length===2;
+ const numberRow=(name,fn,format,cls="")=>{
+  const vals=list.map(fn);
+  return '<tr><th scope="row">'+name+'</th>'+vals.map(v=>'<td class="'+cls+'">'+(v==null?"—":format(v))+'</td>').join("")+(delta?'<td class="delta">'+(vals.every(v=>Number.isFinite(v))?signed(vals[1]-vals[0],format):"—")+'</td>':"")+'</tr>';
+ };
+ let head='<thead><tr><th></th>'+list.map(m=>'<th scope="col">'+titleDot(m)+esc(m.name)+'</th>').join("")+(delta?'<th class="delta" title="Segundo menos primeiro">Δ</th>':"")+'</tr></thead>';
+ let body='<tr><th scope="row">Preço</th>'+p.map(r=>'<td class="price-cell">'+(r?'<a href="'+safeUrl(r.url)+'" target="_blank" rel="noopener" title="'+esc(r.loja+" · "+fmtDate(r.data)+" · "+r.estado+" · "+r.disponibilidade)+'">'+money(r.price)+'</a><small>'+esc(dateShort(r.data)+" · "+r.loja)+(isObserved(r)?"":"<br>"+esc(priceLabel(r)))+'</small>':"—")+'</td>').join("")+(delta?'<td class="delta">'+(p.every(Boolean)?signed(p[1].price-p[0].price,money):"—")+'</td>':"")+'</tr>';
+ body+=numberRow("Som / 5",m=>m.mdaqs?.[3],v=>dec(v));
+ body+=numberRow("Bateria ANC",m=>m.anc?m.batteryANC:null,h);
+ body+=numberRow("Sem ANC",m=>m.batteryOff,h);
+ body+='<tr><th scope="row">Encaixe</th>'+list.map(m=>'<td class="fit">'+esc(m.fit)+'</td>').join("")+(delta?'<td></td>':"")+'</tr>';
+ body+='<tr><th scope="row">ANC</th>'+list.map(m=>'<td>'+ (m.anc?"Sim":"Não")+'</td>').join("")+(delta?'<td></td>':"")+'</tr>';
+ $("compareSummary").innerHTML='<table class="compare-table">'+head+'<tbody>'+body+'</tbody></table><div class="summary-note">Preço sem portes · Som: MDAQS'+(delta?' · Δ: segundo − primeiro':'')+'</div>';
 }
 function normalizedSeries(m){
  const r=m.response;if(!r||!(r.db||r.rawDb))return null;
@@ -147,123 +95,155 @@ function normalizedSeries(m){
  return {...r,values:n};
 }
 function renderFreq(){
- const limit=Number($("freqRange").value)||10000,range=[20,limit],ticks=[20,50,100,200,500,1000,2000,5000,10000,20000].filter(f=>f<=limit);
- const data=activeCompare.flatMap(m=>{const series=normalizedSeries(m);return series?[{m,series,points:series.hz.map((f,i)=>({f,v:series.values[i]})).filter(p=>p.f>=range[0]&&p.f<=range[1])}]:[]});
+ const limit=Number($("freqRange").value)||10000,ticks=[20,50,100,200,500,1000,2000,5000,10000,20000].filter(f=>f<=limit);
+ const data=activeCompare.flatMap(m=>{const series=normalizedSeries(m);return series?[{m,series,points:series.hz.map((f,i)=>({f,v:series.values[i]})).filter(p=>p.f>=20&&p.f<=limit)}]:[]});
  const groups=new Map();for(const d of data){if(!groups.has(d.series.group))groups.set(d.series.group,[]);groups.get(d.series.group).push(d)}
- const values=data.flatMap(d=>d.points.map(p=>p.v).filter(v=>v!=null));
+ const values=data.flatMap(d=>d.points.map(p=>p.v).filter(v=>v!=null&&Number.isFinite(v)));
  const low=Math.min(-10,Math.floor(Math.min(...values,0)/10)*10),high=Math.max(10,Math.ceil(Math.max(...values,0)/10)*10);
- const W=640,H=330,l=45,r=22,t=18,b=42,x=f=>l+Math.log(f/range[0])/Math.log(range[1]/range[0])*(W-l-r),y=v=>t+(high-v)/(high-low)*(H-t-b);
- const step=high-low>50?10:5,axisLabel=f=>f>=1000?String(f/1000).replace(".",",")+"k":String(f);
+ const W=600,H=300,l=42,r=17,t=23,b=38,x=f=>l+Math.log(f/20)/Math.log(limit/20)*(W-l-r),y=v=>t+(high-v)/(high-low)*(H-t-b);
+ const step=high-low>45?10:5,axisLabel=f=>f>=1000?String(f/1000).replace(".",",")+"k":String(f);
  function plot(group,list){
-  let c="";
-  for(let v=low;v<=high+.001;v+=step){c+='<line class="grid" x1="'+l+'" x2="'+(W-r)+'" y1="'+y(v)+'" y2="'+y(v)+'" '+(v===0?'style="stroke:#91a69c;stroke-dasharray:4 4"':"")+'/><text text-anchor="end" x="'+(l-6)+'" y="'+(y(v)+4)+'">'+(v>0?"+":"")+v+'</text>'}
-  ticks.forEach(f=>{c+='<line class="grid" x1="'+x(f)+'" x2="'+x(f)+'" y1="'+t+'" y2="'+(H-b)+'"/><text x="'+x(f)+'" y="'+(H-17)+'" text-anchor="middle">'+axisLabel(f)+'</text>'});
+  let c='<text x="0" y="12">dB</text><text x="'+(W-2)+'" y="'+(H-2)+'" text-anchor="end">Hz</text>';
+  for(let v=low;v<=high+.001;v+=step)c+='<line class="grid '+(v===0?'zero':'')+'" x1="'+l+'" x2="'+(W-r)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text text-anchor="end" x="'+(l-7)+'" y="'+(y(v)+4)+'">'+(v>0?"+":"")+v+'</text>';
+  ticks.forEach(f=>{c+='<line class="grid" x1="'+x(f)+'" x2="'+x(f)+'" y1="'+t+'" y2="'+(H-b)+'"/><text x="'+x(f)+'" y="'+(H-16)+'" text-anchor="middle">'+axisLabel(f)+'</text>'});
   list.forEach(({m,series,points})=>{
-    const color=colors[activeCompare.indexOf(m)],dash=series.kind==="shared"||series.kind==="proxy"||series.kind==="digitized";
-    const segments=[[]];for(const p of points){if(p.v==null){if(segments.at(-1).length)segments.push([])}else segments.at(-1).push(p)}
-    for(const segment of segments.filter(s=>s.length>1))c+='<polyline class="responseLine" fill="none" stroke="'+color+'" stroke-width="2.4" '+(dash?'stroke-dasharray="6 4"':"")+' points="'+segment.map(p=>x(p.f)+","+y(p.v)).join(" ")+'"/>';
-    points.filter(p=>p.v!=null).forEach(p=>{c+='<circle class="responsePoint" cx="'+x(p.f)+'" cy="'+y(p.v)+'" r="2.5" fill="'+color+'"><title>'+esc(m.name+" · "+p.f+" Hz: "+(series.kind==="digitized"?"≈ ":"")+dec(p.v)+" dB")+'</title></circle>'});
-
+    const col=color(m),dash=["shared","proxy","digitized"].includes(series.kind);
+    const segments=[[]];for(const p of points){if(p.v==null||!Number.isFinite(p.v)){if(segments.at(-1).length)segments.push([])}else segments.at(-1).push(p)}
+    for(const segment of segments.filter(s=>s.length>1))c+='<polyline class="responseLine" fill="none" stroke="'+col+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" '+(dash?'stroke-dasharray="6 4"':"")+' points="'+segment.map(p=>x(p.f)+","+y(p.v)).join(" ")+'"/>';
+    points.filter(p=>p.v!=null&&Number.isFinite(p.v)).forEach(p=>{c+='<circle class="responsePoint" cx="'+x(p.f)+'" cy="'+y(p.v)+'" r="2.6" fill="'+col+'"><title>'+esc(m.name+" · "+p.f+" Hz: "+(series.kind==="digitized"?"≈ ":"")+dec(p.v)+" dB")+'</title></circle>'});
   });
-  const title='<div class="curveGroupHead">'+esc(group)+'</div>';
-  const lab='<div class="plotLegend">'+list.map(({m,series})=>'<span><span class="legendDot" style="background:'+colors[activeCompare.indexOf(m)]+'"></span>'+esc(m.name)+(series.kind==="proxy"?" (ref.)":series.kind==="shared"?" (part.)":series.kind==="digitized"?" (≈)":"")+'</span>').join("")+'</div>';
-  return '<section class="curveGroup">'+title+plotBase(W,H,c,"Resposta em frequência · "+group+" · "+range[0]+" a "+range[1]+" Hz · dB relativos a 1 kHz")+lab+'</section>';
+  const labels=list.map(({m,series})=>'<span>'+titleDot(m)+esc(m.name)+(series.kind==="proxy"?" (ref.)":series.kind==="shared"?" (part.)":series.kind==="digitized"?" (≈)":"")+'</span>').join("");
+  return '<section class="curveGroup"><div class="curveGroupHead">'+esc(group)+" · ref. 1 kHz"+'</div>'+plotBase(W,H,c,"Resposta em frequência · "+group+" · 20 a "+limit+" Hz · dB relativos a 1 kHz")+'<div class="plotLegend">'+labels+'</div></section>';
  }
- $("freqChart").innerHTML=data.length?[...groups].map(([group,list])=>plot(group,list)).join(""):empty("Não há valores numéricos integrados para estes modelos.");
- $("freqSources").innerHTML=activeCompare.map(m=>'<div class="curveSource"><span class="legendDot" style="background:'+colors[activeCompare.indexOf(m)]+'"></span><span><b>'+esc(m.name)+'</b> · '+esc(curveStatus(m))+(curveInfo(m)?'<small>'+esc(curveInfo(m))+'</small>':"")+'</span>'+(m.response?.source?'<span class="curveLinks">'+curveLink(m,m.response.rawDb||m.response.db?"Fonte":"Ver curva externa")+(m.response.external?link(m.response.external,m.response.externalLabel||"Outro ensaio"):"")+(m.response.variantEvidence?link(m.response.variantEvidence,"Variantes"):"")+"</span>":"")+'</div>').join("");
+ const missing=activeCompare.filter(m=>!normalizedSeries(m));
+ $("freqChart").innerHTML=(data.length?[...groups].map(([group,list])=>plot(group,list)).join(""):empty("Sem curvas numéricas."))+missing.map(m=>'<p class="no-data">'+esc(m.name)+': '+(m.response?.source?curveLink(m,"Curva externa"):"sem curva publicada")+'</p>').join("");
+ $("freqSources").innerHTML=activeCompare.map(m=>'<div class="curveSource">'+titleDot(m)+'<b>'+esc(m.name)+'</b> · '+esc(curveStatus(m))+(curveInfo(m)?'<small>'+esc(curveInfo(m))+'</small>':"")+'<div class="curveLinks">'+curveLink(m,"Curva / fonte")+(m.response?.external?link(m.response.external,m.response.externalLabel||"Outro ensaio"):"")+(m.response?.variantEvidence?link(m.response.variantEvidence,"Variantes"):"")+'</div></div>').join("");
 }
 function renderMdaq(){
- const list=activeCompare.filter(x=>x.mdaqs);if(!list.length){$("mdaqChart").innerHTML=empty("MDAQS não disponível nos modelos escolhidos.");return}
- const labels=["Timbre","Distorção","Imersão","Global"];const W=540,H=272,l=43,r=15,t=20,b=48,y=v=>H-b-(v-1)/4*(H-t-b);let c="";
- for(let v=1;v<=5;v++){c+='<line class="grid" x1="'+l+'" x2="'+(W-r)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(l-7)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>'}
- const group=(W-l-r)/4,bar=Math.min(25,group/(activeCompare.length+1.5));
- labels.forEach((label,i)=>{c+='<text x="'+(l+group*(i+.5))+'" y="'+(H-14)+'" text-anchor="middle">'+label+'</text>';
- activeCompare.forEach((m,j)=>{if(m.mdaqs?.[i]==null)return;const v=m.mdaqs[i],xx=l+group*(i+.5)+(j-activeCompare.length/2)*bar+2,yy=y(v);c+='<rect x="'+xx+'" y="'+yy+'" width="'+(bar-4)+'" height="'+Math.max(1,y(1)-yy)+'" rx="3" fill="'+colors[j]+'"><title>'+esc(m.name+" · "+label+": "+dec(v))+'</title></rect><text x="'+(xx+(bar-4)/2)+'" y="'+(yy-5)+'" text-anchor="middle" style="font-size:10px">'+dec(v)+'</text>'})});
+ const list=activeCompare.filter(m=>m.mdaqs),labels=["Timbre","Distorção","Imersão","Global"],W=600,H=300,l=36,r=12,t=25,b=32,y=v=>t+(5-v)/4*(H-t-b);let c="";
+ for(let v=1;v<=5;v++)c+='<line class="grid" x1="'+l+'" x2="'+(W-r)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(l-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>';
+ const group=(W-l-r)/4,bar=Math.min(33,group/(activeCompare.length+1.3));
+ labels.forEach((label,i)=>{c+='<text x="'+(l+group*(i+.5))+'" y="'+(H-8)+'" text-anchor="middle">'+label+'</text>';
+ activeCompare.forEach((m,j)=>{if(m.mdaqs?.[i]==null)return;const v=m.mdaqs[i],xx=l+group*(i+.5)+(j-activeCompare.length/2)*bar+2,yy=y(v);c+='<rect x="'+xx+'" y="'+yy+'" width="'+(bar-4)+'" height="'+Math.max(1,y(1)-yy)+'" rx="2" fill="'+color(m)+'"><title>'+esc(m.name+" · "+label+": "+dec(v))+'</title></rect><text x="'+(xx+(bar-4)/2)+'" y="'+(yy-5)+'" text-anchor="middle">'+dec(v)+'</text>'})});
  const missing=activeCompare.filter(m=>!m.mdaqs).map(m=>m.name);
- const notes=activeCompare.filter(m=>["AirPods 4","AirPods 4 ANC","AirPods 5"].includes(m.name)).map(m=>m.name);
- $("mdaqChart").innerHTML='<div style="width:100%">'+plotBase(W,H,c,"Pontuações MDAQS em escala de 1 a 5")+legend(list)+"</div>"+(missing.length?'<p class="caption">Sem MDAQS publicado: '+esc(missing.join(", "))+'</p>':"")+(notes.length?'<p class="caption">AirPods 4/4 ANC: tabelas idênticas publicadas. AirPods 5: ensaio conjunto das variantes.</p>':"");
+ $("mdaqChart").innerHTML=(list.length?'<div class="curveGroupHead">MDAQS · 1–5</div>'+plotBase(W,H,c,"MDAQS · timbre, distorção, imersão e global")+legend(list):empty("Sem MDAQS publicado."))+(missing.length?'<p class="no-data">Sem MDAQS: '+esc(missing.join(", "))+'</p>':"")+(list.some(m=>m.name==="AirPods Pro 2 USB-C")?'<p class="no-data">Pro 2: fonte de ensaio distinta.</p>':"");
+ $("mdaqSources").innerHTML='<div class="curveSource">'+list.map(m=>'<div>'+titleDot(m)+esc(m.name)+' · '+link(m.labSource,"Ensaio MDAQS")+(m.response?.kind==="shared"?" · medição partilhada":"")+'</div>').join("")+'</div>';
 }
 function renderSpec(){
  const list=activeCompare;const value=(n,unit="")=>n==null?"—":dec(n,1)+unit;
  const fields=[
  ["Preço mais recente",m=>{let r=priceFor(m.name);return r?money(r.price)+" ("+fmtDate(r.data)+", "+priceLabel(r)+")":"—"}],
- ["Preço do estudo",m=>money(m.studyPrice)],["Encaixe",m=>m.fit],["ANC",m=>m.anc?"Sim":"Não"],["MDAQS global",m=>value(m.mdaqs?.[3]," / 5")],
- ["Origem da curva",m=>curveStatus(m)+" · "+(m.response?.group||"—")+(curveInfo(m)?" · "+curveInfo(m):"")],["Subgrave · 32 Hz",m=>value(m.frequency?.[0]," dB")],["Grave · 63 Hz",m=>value(m.frequency?.[1]," dB")],["Grave · 125 Hz",m=>value(m.frequency?.[2]," dB")],["Presença · 3,15 kHz",m=>value(m.frequency?.[3]," dB")],["Agudos · 8 kHz",m=>value(m.frequency?.[4]," dB")],["MDAQS timbre",m=>value(m.mdaqs?.[0]," / 5")],["MDAQS distorção",m=>value(m.mdaqs?.[1]," / 5")],["MDAQS imersão",m=>value(m.mdaqs?.[2]," / 5")],["Diâmetro do driver",m=>value(m.driverMm," mm")],["SPL máximo declarado",m=>value(m.maxSPLdB," dB SPL")],["Sensibilidade declarada @ 1 kHz",m=>value(m.sensitivityDbAt1kHz," dB SPL")],
+ ["Encaixe",m=>m.fit],["ANC",m=>m.anc?"Sim":"Não"],["MDAQS global",m=>value(m.mdaqs?.[3]," / 5")],
+ ["Origem da curva",m=>curveStatus(m)+" · "+(m.response?.group||"—")],["Subgrave · 32 Hz",m=>value(m.frequency?.[0]," dB")],["Grave · 63 Hz",m=>value(m.frequency?.[1]," dB")],["Grave · 125 Hz",m=>value(m.frequency?.[2]," dB")],["Presença · 3,15 kHz",m=>value(m.frequency?.[3]," dB")],["Agudos · 8 kHz",m=>value(m.frequency?.[4]," dB")],["MDAQS timbre",m=>value(m.mdaqs?.[0]," / 5")],["MDAQS distorção",m=>value(m.mdaqs?.[1]," / 5")],["MDAQS imersão",m=>value(m.mdaqs?.[2]," / 5")],["Diâmetro do driver",m=>value(m.driverMm," mm")],["SPL máximo declarado",m=>value(m.maxSPLdB," dB SPL")],["Sensibilidade declarada @ 1 kHz",m=>value(m.sensitivityDbAt1kHz," dB SPL")],
  ["RTINGS graves vs alvo",m=>value(m.rtings?.[0]," dB")],["RTINGS agudos vs alvo",m=>value(m.rtings?.[1]," dB")],
  ["Bateria com ANC",m=>value(m.batteryANC," h")],["Bateria sem ANC",m=>value(m.batteryOff," h")],["Autonomia máx. caixa*",m=>value(m.batteryCase," h")],
- ["Bluetooth",m=>m.bluetooth],["Codecs",m=>m.codecs],["App / integração",m=>m.integration],["Carregamento",m=>m.charging],["Proteção",m=>m.ip],["Nota sobre dados",m=>m.notes||m.evidence]
+ ["Bluetooth",m=>m.bluetooth],["Codecs",m=>m.codecs],["App / integração",m=>m.integration],["Carregamento",m=>m.charging],["Proteção",m=>m.ip],["Notas técnicas",m=>m.notes||"—"]
  ];
  $("specHead").innerHTML='<tr><th>Característica</th>'+list.map(m=>'<th>'+modelBtn(m.name)+'</th>').join("")+'</tr>';
- $("specTable").innerHTML=fields.map(([name,fn])=>'<tr><th style="padding:10px 12px;text-align:left;background:#f8faf8">'+esc(name)+'</th>'+list.map(m=>'<td>'+esc(fn(m))+'</td>').join("")+'</tr>').join("")+'<tr><th style="padding:10px 12px;text-align:left">Fontes</th>'+list.map(m=>'<td>'+link(m.specSource,"Ficha")+'<br>'+link(m.labSource,"Ensaio")+'<br>'+curveLink(m,"Curva")+'</td>').join("")+'</tr><tr><td colspan="'+(list.length+1)+'" class="caption">* Autonomia total anunciada com caixa, condições podem variar. “—” = não confirmado no conjunto de fontes.</td></tr>';
+ $("specTable").innerHTML=fields.map(([name,fn])=>'<tr><th scope="row">'+esc(name)+'</th>'+list.map(m=>'<td>'+esc(fn(m))+'</td>').join("")+'</tr>').join("")+'<tr><th scope="row">Fontes</th>'+list.map(m=>'<td>'+link(m.specSource,"Ficha")+'<br>'+link(m.labSource,"Ensaio")+'<br>'+curveLink(m,"Curva")+'</td>').join("")+'</tr><tr><td colspan="'+(list.length+1)+'" class="small muted">* Autonomia total anunciada com caixa, condições podem variar. “—” = não confirmado no conjunto de fontes.</td></tr>';
 }
-function renderScatter(){
- const cap=Number($("scatterCap").value);const data=db.models.flatMap(m=>{const pr=latestFor(m.name,true,true);return m.mdaqs&&m.mdaqs[3]!=null&&pr&&pr.price<=cap?[{m,pr}]:[]});
- if(!data.length){$("scatterChart").innerHTML=empty("Sem preços e MDAQS para este intervalo.");$("scatterLegend").textContent="";return}
- const W=710,H=330,l=40,r=20,t=37,b=43,maxX=Math.max(60,Math.ceil(Math.max(...data.map(x=>x.pr.price))/25)*25),
-       minY=Math.min(3.5,Math.floor(Math.min(...data.map(d=>d.m.mdaqs[3]))*2)/2),
-       x=v=>l+v/maxX*(W-l-r),y=v=>H-b-(v-minY)/(5-minY)*(H-t-b);
- let c="";
- for(let v=minY;v<=5.001;v+=.5){c+='<line class="grid" x1="'+l+'" x2="'+(W-r)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(l-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+dec(v)+'</text>'}
- const tick=maxX<=100?20:maxX<=200?50:100;
- for(let p=0;p<=maxX;p+=tick){c+='<line class="grid" x1="'+x(p)+'" x2="'+x(p)+'" y1="'+t+'" y2="'+(H-b)+'"/><text x="'+x(p)+'" y="'+(H-15)+'" text-anchor="middle">'+dec(p,0)+' €</text>'}
- const labels={"Sony WF-C710N":["Sony C710N",14,-16],"AirPods Pro 3":["AirPods Pro 3",10,21],"AirPods 5 wireless":["AirPods 5 wireless",-10,-13],"JBL Live Beam 3":["JBL Live Beam 3",10,-14]};
- const sorted=[...data].sort((a,b)=>Boolean(labels[a.m.name])-Boolean(labels[b.m.name]));
- sorted.forEach(d=>{
-  const xx=x(d.pr.price),yy=y(d.m.mdaqs[3]),color=d.m.brand==="Apple"?"#4d6aa9":isMarketplace(d.pr)?"#be8b55":"#398775",highlight=labels[d.m.name];
-  c+='<circle class="node" role="button" tabindex="0" data-model="'+esc(d.m.name)+'" cx="'+xx+'" cy="'+yy+'" r="'+(highlight?7:5.5)+'" fill="'+color+'" stroke="#fff" stroke-width="1.5" opacity="'+(highlight?1:.76)+'" aria-label="'+esc(d.m.name+", "+money(d.pr.price)+", MDAQS "+dec(d.m.mdaqs[3]))+'"><title>'+esc(d.m.name+" · "+money(d.pr.price)+" · MDAQS "+dec(d.m.mdaqs[3])+" · "+fmtDate(d.pr.data))+'</title></circle>';
- });
- sorted.filter(d=>labels[d.m.name]).forEach(d=>{
-   let [label,dx,dy]=labels[d.m.name],xx=x(d.pr.price),yy=y(d.m.mdaqs[3]);
-   if(xx>W-143)dx=-12;
-   c+='<text class="point-label" x="'+(xx+dx)+'" y="'+(yy+dy)+'" text-anchor="'+(dx<0?"end":"start")+'">'+esc(label)+'</text>';
- });
- $("scatterChart").innerHTML=plotBase(W,H,c,"Preço do produto e MDAQS global. Eixo vertical de "+dec(minY)+" a 5. Selecione um ponto para ficha do modelo.");
- $("scatterLegend").innerHTML='<span class="legendDot" style="background:#4d6aa9"></span>Apple &nbsp; <span class="legendDot" style="background:#398775"></span>Outras marcas (direto) &nbsp; <span class="legendDot" style="background:#be8b55"></span>Marketplace &nbsp; · '+data.length+' modelos';
+function chooseModel(name){
+ if(!getModel(name))return;
+ if(!selectedNames().includes(name)){$(third?"modelC":"modelB").value=name;renderCompare()}
+ location.hash="#compare";route();
 }
 function renderCatalog(){
- const q=norm($("catalogSearch").value),lab=$("catalogLab").value;
- const has=m=>Boolean(m.response?.rawDb||m.response?.db);
- const matches=m=>!lab||lab==="true"&&!!m.mdaqs||lab==="false"&&!m.mdaqs||lab==="curve"&&has(m)||lab==="external"&&!has(m)&&!!m.response?.source||lab==="missing"&&!has(m)&&!m.response?.source;
- const list=db.models.filter(m=>(!q||norm([m.name,m.brand,m.codecs,m.integration].join(" ")).includes(q))&&matches(m)).sort((a,b)=>a.name.localeCompare(b.name));
- $("coverageSummary").textContent=db.models.filter(m=>priceFor(m.name)).length+"/"+db.models.length+" modelos com preço · "+db.models.filter(has).length+" Bodes no site · "+db.models.filter(m=>!has(m)&&m.response?.source).length+" "+(db.models.filter(m=>!has(m)&&m.response?.source).length===1?"curva externa":"curvas externas")+" · "+db.models.filter(m=>!has(m)&&!m.response?.source).length+" sem curva";
- $("catalogTable").innerHTML=list.length?list.map(m=>{const p=priceFor(m.name);return '<tr><td>'+modelBtn(m.name)+'</td><td class="num">'+money(p?.price)+'<span class="note">'+esc(priceMeta(p,false))+'</span></td><td><span class="curve-status">'+esc(curveStatus(m))+'</span>'+(m.response?.source?'<br>'+curveLink(m,"Fonte"):"")+'</td><td class="num">'+dec(m.mdaqs?.[3])+'</td><td>'+esc(m.fit)+'</td><td>'+link(m.specSource,"Ficha")+' · '+link(m.labSource,"Ensaio")+'</td></tr>'}).join(""):'<tr><td colspan="6" class="empty">Sem modelos que correspondam.</td></tr>';
+ if(!db)return;
+ const q=norm($("catalogSearch").value),sort=$("catalogSort").value||"mdaq",type=$("catalogFit").value;
+ const sortValue=m=>sort==="mdaq"?m.mdaqs?.[3]:sort==="price"?priceFor(m.name)?.price:sort==="batteryANC"?m.anc?m.batteryANC:null:sort==="batteryOff"?m.batteryOff:m.name;
+ let list=db.models.filter(m=>(!q||norm([m.name,m.brand,m.codecs].join(" ")).includes(q))&&(!budgetOnly||((priceFor(m.name)?.price??Infinity)<=60))&&(!type||(type==="open"?m.fit==="Aberto":m.fit!=="Aberto")));
+ list.sort((a,b)=>{if(sort==="name")return a.name.localeCompare(b.name,"pt");let av=sortValue(a),bv=sortValue(b);return (sort==="price"?(av??Infinity)-(bv??Infinity):(bv??-Infinity)-(av??-Infinity))||a.name.localeCompare(b.name,"pt")});
+ currentCatalog=list;
+ $("catalogCount").textContent=list.length;
+ const displayed=showAll||q?list:list.slice(0,10);
+ $("catalogTable").innerHTML=displayed.length?displayed.map(m=>{
+  const p=priceFor(m.name),selected=selectedNames().includes(m.name);
+  return '<tr><td>'+modelBtn(m.name)+'<small>'+esc(m.fit)+'</small></td><td class="num">'+money(p?.price)+(p?'<small>'+dateShort(p.data)+(isObserved(p)?"":" · "+esc(priceLabel(p)))+'</small>':"")+'</td><td class="num">'+dec(m.mdaqs?.[3])+(m.name==="AirPods Pro 2 USB-C"?'<sup title="Fonte de ensaio distinta">†</sup>':"")+'</td><td class="num">'+(m.anc?h(m.batteryANC):"—")+'</td><td><button class="pick '+(selected?'selected':'')+'" data-compare="'+esc(m.name)+'" aria-label="Comparar '+esc(m.name)+'" title="Comparar '+esc(m.name)+'">'+(selected?'✓':'+')+'</button></td></tr>';
+ }).join(""):'<tr><td colspan="5" class="empty">Nenhum modelo.</td></tr>';
+ $("showMore").hidden=!!q||list.length<=10;$("showMore").textContent=showAll?"Mostrar 10":"Ver todos ("+list.length+")";
+ renderScatter();
+}
+function renderScatter(){
+ const points=currentCatalog.flatMap(m=>{const p=priceFor(m.name);return m.mdaqs?.[3]!=null&&p?[{m,p}]:[]});
+ if(!points.length){$("scatterChart").innerHTML=empty("Sem modelos com preço e MDAQS.");$("scatterSelection").innerHTML="";return}
+ const W=780,H=400,l=48,r=25,t=30,b=43,maxX=Math.max(60,Math.ceil(Math.max(...points.map(d=>d.p.price))/25)*25),minY=Math.floor(Math.min(...points.map(d=>d.m.mdaqs[3]))*2)/2-.5, x=v=>l+v/maxX*(W-l-r),y=v=>H-b-(v-minY)/(5-minY)*(H-t-b);
+ let c='<text x="0" y="12">MDAQS</text><text x="'+(W-1)+'" y="'+(H-2)+'" text-anchor="end">€</text>';
+ for(let v=Math.max(1,minY);v<=5.001;v+=.5)c+='<line class="grid" x1="'+l+'" x2="'+(W-r)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(l-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+dec(v)+'</text>';
+ const incr=maxX<=100?20:maxX<=200?50:100;for(let p=0;p<=maxX;p+=incr)c+='<line class="grid" x1="'+x(p)+'" x2="'+x(p)+'" y1="'+t+'" y2="'+(H-b)+'"/><text x="'+x(p)+'" y="'+(H-16)+'" text-anchor="middle">'+p+'</text>';
+ points.forEach(({m,p})=>{c+='<circle class="node" role="button" tabindex="0" data-scatter="'+esc(m.name)+'" cx="'+x(p.price)+'" cy="'+y(m.mdaqs[3])+'" r="'+(scatterModel===m.name?8:6)+'" fill="'+(m.brand==="Apple"?"#2864c7":"#8796ab")+'" stroke="white" stroke-width="1.5" aria-label="'+esc(m.name+", "+money(p.price)+", MDAQS "+dec(m.mdaqs[3]))+'"><title>'+esc(m.name+" · "+money(p.price)+" · "+dec(m.mdaqs[3]))+'</title></circle>'});
+ $("scatterChart").innerHTML=plotBase(W,H,c,"Preço registado e MDAQS por modelo")+'<div class="plotLegend"><span><span class="legendDot" style="background:#2864c7"></span>Apple</span><span><span class="legendDot" style="background:#8796ab"></span>Outras marcas</span></div>';
+ const s=points.find(d=>d.m.name===scatterModel);
+ $("scatterSelection").innerHTML=s?modelBtn(s.m.name)+' · '+money(s.p.price)+' · '+dec(s.m.mdaqs[3])+' / 5 &nbsp; <button class="pick" data-compare="'+esc(s.m.name)+'" aria-label="Comparar '+esc(s.m.name)+'">+</button>':"";
+}
+function offerRows(){
+ const kind=$("priceStatus").value,date=$("priceDate").value,name=$("trendModel").value;
+ let list=rows.filter(r=>r.modelo===name&&allowed(r,kind));
+ if(date==="latest"){list=list.filter(r=>!expired(r));const d=list.map(r=>r.data).sort().at(-1);list=list.filter(r=>r.data===d)}
+ else if(date!=="all"){list=list.filter(r=>r.data===date)}
+ return list.sort((a,b)=>a.price-b.price||b.data.localeCompare(a.data));
+}
+function renderPrices(){
+ const list=offerRows();
+ $("offers").innerHTML=list.length?list.map(r=>'<article class="offer"><div><a href="'+safeUrl(r.url)+'" target="_blank" rel="noopener">'+esc(r.loja)+' ↗</a><small>'+fmtDate(r.data)+(isObserved(r)?"":" · "+esc(priceLabel(r)))+(expired(r)?" · Cupão expirado":"")+'</small><div class="availability">'+esc(r.disponibilidade)+'</div></div><div class="amount">'+money(r.price)+'<small>Portes '+money(r.shipping)+'</small></div></article>').join(""):empty("Sem registos para este filtro.");
+ renderTrend();
+}
+function renderTrend(){
+ let candidates=rows.filter(r=>r.modelo===$("trendModel").value&&allowed(r,$("priceStatus").value));
+ const dates=[...new Set(candidates.map(r=>r.data))].sort(),points=dates.map(d=>({d,v:Math.min(...candidates.filter(r=>r.data===d).map(r=>r.price))}));if(!points.length){$("trendChart").innerHTML=empty("Sem histórico.");return}
+ const W=560,H=260,l=50,r=30,t=22,b=35,lo=Math.max(0,Math.floor(Math.min(...points.map(p=>p.v))/10)*10-10),hi=Math.max(lo+20,Math.ceil(Math.max(...points.map(p=>p.v))/10)*10+10),x=i=>points.length===1?W/2:l+(Date.parse(points[i].d)-Date.parse(points[0].d))/(Date.parse(points.at(-1).d)-Date.parse(points[0].d))*(W-l-r),y=v=>t+(hi-v)/(hi-lo)*(H-t-b);
+ let c="";for(let i=0;i<5;i++){const v=lo+i*(hi-lo)/4;c+='<line class="grid" x1="'+l+'" x2="'+(W-r)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(l-7)+'" y="'+(y(v)+4)+'" text-anchor="end">'+dec(v,0)+' €</text>'}
+ if(points.length>1)c+='<polyline fill="none" stroke="#2864c7" stroke-width="2.5" points="'+points.map((p,i)=>x(i)+","+y(p.v)).join(" ")+'"/>';
+ const every=Math.max(1,Math.ceil(points.length/6));
+ points.forEach((p,i)=>{c+='<circle cx="'+x(i)+'" cy="'+y(p.v)+'" fill="#2864c7" r="4"><title>'+esc(fmtDate(p.d)+" · "+money(p.v))+'</title></circle>';if(i%every===0||i===points.length-1)c+='<text x="'+x(i)+'" y="'+(H-12)+'" text-anchor="middle">'+esc(dateShort(p.d))+'</text>';if(points.length<=6)c+='<text x="'+x(i)+'" y="'+(y(p.v)-11)+'" text-anchor="middle">'+money(p.v)+'</text>'});
+ $("trendChart").innerHTML=plotBase(W,H,c,"Mínimo diário de "+$("trendModel").value);
 }
 function showDetail(name){
- const m=getModel(name);if(!m)return;
- const p=priceFor(name);
- const metric=(v,unit="")=>v==null?"—":dec(v)+unit;
- const ratings=m.ratings?'<div class="detail-ratings">'+db.criteria.map((k,i)=>'<div><span>'+esc(k)+' / 10</span><b>'+dec(m.ratings[i])+'</b></div>').join("")+'</div>':"";
- const fields=[["Preço registado",p?money(p.price)+" · "+priceMeta(p):"—"],["Disponibilidade / condições",p?p.disponibilidade:"—"],["Resposta em frequência",curveStatus(m)+(curveInfo(m)?" — "+curveInfo(m):"")],["Preço do estudo",money(m.studyPrice)],["MDAQS global",metric(m.mdaqs?.[3]," / 5")],["Timbre / distorção / imersão",m.mdaqs?.slice(0,3).map(v=>metric(v)).join(" / ")??"—"],["ANC / autonomia",m.anc?"Sim · "+metric(m.batteryANC," h"):"Não"],["Sem ANC / caixa",metric(m.batteryOff," h")+" / "+metric(m.batteryCase," h")],["Bluetooth / codecs",m.bluetooth+" · "+m.codecs],["Carregamento",m.charging],["App iOS",m.integration],["IP",m.ip],["Evidência",m.notes||m.evidence]];
- $("detailContent").innerHTML='<p class="eyebrow">'+esc(m.brand)+" · "+esc(m.fit)+'</p><h2>'+esc(m.name)+'</h2><dl>'+fields.map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join("")+'</dl>'+(m.ratings?'<details class="disclosure editorial-detail"><summary><span>Notas do estudo (subjetivas)</span><span class="chevron">＋</span></summary><div class="disclosureBody"><p>'+esc(m.summary)+'</p>'+ratings+'</div></details>':"")+'<p>'+link(m.specSource,"Ficha técnica")+' · '+link(m.labSource,"Dados / ensaio")+(m.response?.source?" · "+curveLink(m,"Curva"):"")+(m.response?.external?" · "+link(m.response.external,m.response.externalLabel||"Outro ensaio"):"")+(p?" · "+link(p.url,"Oferta registada"):"")+'</p><div class="detail-actions"><button class="button primary compact" type="button" id="compareThis">Comparar este modelo →</button><button class="button secondary compact" type="button" id="priceThis">Ver preços →</button></div>';
+ const m=getModel(name);if(!m)return;const p=priceFor(name);
+ $("detailTitle").textContent=name;
+ const fields=[["Preço",p?money(p.price)+" · "+priceMeta(p):"—"],["MDAQS",val(m.mdaqs?.[3]," / 5")],["Timbre / distorção / imersão",m.mdaqs?.slice(0,3).map(v=>val(v)).join(" / ")||"—"],["Encaixe",m.fit],["ANC / bateria",m.anc?"Sim · "+h(m.batteryANC):"Não"],["Sem ANC / caixa",h(m.batteryOff)+" / "+h(m.batteryCase)],["Bluetooth / codecs",m.bluetooth+" · "+m.codecs],["Driver",val(m.driverMm," mm")],["SPL máximo",val(m.maxSPLdB," dB SPL")],["Carregamento",m.charging],["Integração iPhone",m.integration],["Proteção",m.ip],["Curva",curveStatus(m)]];
+ $("detailContent").innerHTML='<dl class="detail-grid">'+fields.map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v??"—")+'</dd>').join("")+'</dl><p class="small">'+link(m.specSource,"Ficha técnica")+' · '+link(m.labSource,"Ensaio")+(m.response?.source?" · "+curveLink(m):"")+'</p><div class="detail-actions"><button class="primary" data-compare="'+esc(name)+'">Comparar</button><button data-price="'+esc(name)+'">Ver preços</button></div>';
  $("detail").showModal();
- $("compareThis").onclick=()=>{if(!["modelA","modelB","modelC"].some(id=>$(id).value===name))$("modelB").value=name;$("detail").close();renderCompare();location.hash="#acoustics"};
- $("priceThis").onclick=()=>{$("priceSearch").value=name;$("priceDate").value="all";$("priceFit").value="";$("priceMax").value="";$("priceStatus").value="all";$("detail").close();renderPrices();location.hash="#prices"};
 }
-const views=["overview","rankings","acoustics","prices","database"];
+const aliases={overview:"compare",acoustics:"compare",rankings:"catalog",database:"catalog"};
 function route(){
- const id=views.includes(location.hash.slice(1))?location.hash.slice(1):"overview";
- views.forEach(v=>$(v).hidden=v!==id);
- document.querySelectorAll("nav a").forEach(a=>{if(a.hash==="#"+id)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+ const raw=location.hash.slice(1),v=aliases[raw]||raw,id=["compare","catalog","prices"].includes(v)?v:"compare";
+ ["compare","catalog","prices"].forEach(s=>$(s).hidden=s!==id);
+ document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+id?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
  window.scrollTo({top:0,behavior:"instant"});
 }
 window.addEventListener("hashchange",route);
 route();
+function togglePlot(showFreq){
+ $("freqTab").setAttribute("aria-pressed",showFreq);$("mdaqTab").setAttribute("aria-pressed",!showFreq);$("freqView").hidden=!showFreq;$("mdaqView").hidden=showFreq;$("freqRange").hidden=!showFreq;
+}
+function toggleCatalog(showList){
+ $("listTab").setAttribute("aria-pressed",showList);$("scatterTab").setAttribute("aria-pressed",!showList);$("catalogList").hidden=!showList;$("catalogPlot").hidden=showList;
+}
 async function load(){
  try{
-  const [a,b]=await Promise.all([fetch("catalog.json",{cache:"no-cache"}),fetch("prices.csv",{cache:"no-cache"})]);
-  if(!a.ok||!b.ok)throw Error("Não foi possível descarregar o catálogo e os preços");
-  db=await a.json();rows=parseCSV(await b.text()).map(parsed).filter(r=>r.modelo&&Number.isFinite(r.price));models=new Map(db.models.map(m=>[m.name,m]));
-  latest=rows.map(r=>r.data).sort().at(-1);if(!latest)throw Error("Histórico sem registos");
-  const dates=[...new Set(rows.map(r=>r.data))].sort().reverse();$("priceDate").innerHTML='<option value="latest">Últimos por modelo</option>'+dates.map(d=>'<option value="'+esc(d)+'">'+fmtDate(d)+(d===latest?" · último":"")+'</option>').join("")+'<option value="all">Todo o histórico</option>';
-  fillSelect("trendModel",[...new Set(rows.map(r=>r.modelo))].sort(),"AirPods Pro 3");
-  const names=db.models.map(m=>m.name).sort();fillSelect("modelA",names,"AirPods Pro 3");fillSelect("modelB",names,"Sony WF-C710N");fillSelect("modelC",names,"CMF Buds 2",true);fillSelect("quickA",names,"AirPods Pro 3");fillSelect("quickB",names,"Sony WF-C710N");
-  ["priceSearch","priceDate","priceFit","priceMax","priceStatus","priceSort"].forEach(id=>$(id).addEventListener("input",renderPrices));$("trendModel").addEventListener("input",renderTrend);
-  $("modeGeneral").onclick=()=>selectMode("general");$("modeBudget").onclick=()=>selectMode("budget");$("modeAll").onclick=()=>selectMode("all");$("resetWeights").onclick=resetWeights;$("rankingMetric").addEventListener("input",renderRanks);["quickA","quickB"].forEach(id=>$(id).addEventListener("input",paintHero));
-  ["modelA","modelB","modelC"].forEach(id=>$(id).addEventListener("input",renderCompare));$("budgetCompare").onclick=()=>{$("modelA").value="AirPods Pro 3";$("modelB").value="Sony WF-C710N";$("modelC").value="CMF Buds 2";renderCompare()};$("comparePicks").onclick=()=>{$("modelA").value=$("quickA").value;$("modelB").value=$("quickB").value;$("modelC").value="";renderCompare()};
-  $("freqRange").addEventListener("input",renderFreq);$("scatterCap").addEventListener("input",renderScatter);$("catalogSearch").addEventListener("input",renderCatalog);$("catalogLab").addEventListener("input",renderCatalog);
-  document.addEventListener("click",e=>{let b=e.target.closest("[data-model]");if(b)showDetail(b.getAttribute("data-model"))});
-  document.addEventListener("keydown",e=>{if(e.target.matches("svg [data-model]")&&(e.key==="Enter"||e.key===" ")){e.preventDefault();showDetail(e.target.getAttribute("data-model"))}});
-  paintHero();renderPrices();resetWeights();renderCompare();renderScatter();renderCatalog();
- }catch(e){console.error(e);$("error").hidden=false;$("error").textContent="Erro ao carregar a base de dados: "+e.message+". Abra a página num servidor HTTP (GitHub Pages ou python -m http.server), não diretamente pelo ficheiro."}
+ const [a,b]=await Promise.all([fetch("catalog.json",{cache:"no-cache"}),fetch("prices.csv",{cache:"no-cache"})]);if(!a.ok||!b.ok)throw Error("Não foi possível carregar os dados");
+ db=await a.json();rows=parseCSV(await b.text()).map(parsed).filter(r=>r.modelo&&Number.isFinite(r.price));models=new Map(db.models.map(m=>[m.name,m]));latest=rows.map(r=>r.data).sort().at(-1);
+ $("lastUpdate").textContent="Preços registados até "+fmtDate(latest);
+ selectName("modelA","AirPods Pro 3");selectName("modelB","Sony WF-C710N");selectName("modelC","CMF Buds 2");selectName("trendModel","AirPods Pro 3");
+ $("priceDate").innerHTML='<option value="latest">Última data</option><option value="all">Todo o histórico</option>'+[...new Set(rows.map(r=>r.data))].sort().reverse().map(d=>'<option value="'+esc(d)+'">'+fmtDate(d)+'</option>').join("");
+ ["modelA","modelB","modelC"].forEach(id=>$(id).addEventListener("change",renderCompare));
+ $("addThird").onclick=()=>setThird(true);$("removeThird").onclick=()=>setThird(false);
+ $("freqRange").onchange=renderFreq;$("freqTab").onclick=()=>togglePlot(true);$("mdaqTab").onclick=()=>togglePlot(false);
+ $("allSpecs").onclick=()=>{const show=$("specSection").hidden;$("specSection").hidden=!show;$("allSpecs").setAttribute("aria-expanded",show);$("allSpecs").innerHTML=show?'Menos especificações ↑':'Mais especificações ↓'};
+ ["catalogSearch","catalogFit","catalogSort"].forEach(id=>$(id).addEventListener("input",()=>{showAll=false;renderCatalog()}));
+ function setBudget(b){budgetOnly=b;showAll=false;$("allBudget").setAttribute("aria-pressed",!b);$("budget").setAttribute("aria-pressed",b);renderCatalog()}
+ $("budget").onclick=()=>setBudget(true);$("allBudget").onclick=()=>setBudget(false);
+ $("showMore").onclick=()=>{showAll=!showAll;renderCatalog()};$("listTab").onclick=()=>toggleCatalog(true);$("scatterTab").onclick=()=>toggleCatalog(false);
+ ["trendModel","priceDate","priceStatus"].forEach(id=>$(id).addEventListener("change",renderPrices));
+ $("closeDetail").onclick=()=>$("detail").close();
+ document.addEventListener("click",e=>{const compare=e.target.closest("[data-compare]"),model=e.target.closest("[data-model]"),price=e.target.closest("[data-price]"),point=e.target.closest("[data-scatter]");
+ if(compare){if($("detail").open)$("detail").close();chooseModel(compare.dataset.compare)}
+ else if(price){$("trendModel").value=price.dataset.price;$("priceDate").value="latest";$("priceStatus").value="all";$("detail").close();renderPrices();location.hash="#prices"}
+ else if(model)showDetail(model.dataset.model);
+ else if(point){scatterModel=point.dataset.scatter;renderScatter()}
+ });
+ document.addEventListener("keydown",e=>{if(e.target.matches("[data-scatter]")&&(e.key==="Enter"||e.key===" ")){e.preventDefault();scatterModel=e.target.dataset.scatter;renderScatter()}});
+ renderCompare();renderPrices();
+ }catch(e){console.error(e);$("error").hidden=false;$("error").textContent="Erro ao carregar os dados. "+e.message}
 }
 load();
