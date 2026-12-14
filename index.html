@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Earbuds Lab</title>
-<link rel="stylesheet" href="styles.css?v=6">
-<script defer src="app.js?v=6"></script>
+<link rel="stylesheet" href="styles.css?v=7">
+<script defer src="app.js?v=7"></script>
 </head>
 <body>
 <header><div class="shell header">
@@ -26,22 +26,21 @@
   <div class="comparison">
     <div class="summary">
       <div class="table-wrap" id="compareSummary"></div>
-      <button class="link-button" id="allSpecs" aria-expanded="false">Mais especificações <span>↓</span></button>
     </div>
     <div class="chart-panel">
       <div class="plot-toolbar"><div class="segments" role="group" aria-label="Métrica acústica"><button id="freqTab" aria-pressed="true">Frequência</button><button id="mdaqTab" aria-pressed="false">MDAQS</button></div><select id="freqRange" aria-label="Banda de frequência"><option value="10000">20 Hz – 10 kHz</option><option value="20000">20 Hz – 20 kHz</option></select></div>
       <div id="freqView"><div id="freqChart" class="chart"></div></div>
       <div id="mdaqView" hidden><div id="mdaqChart" class="chart"></div></div>
-      <details class="sourceDetails"><summary>Fontes e método</summary><div id="freqSources"></div><div id="mdaqSources"></div><p>Resposta em dB relativos a 1 kHz, frequência em escala logarítmica. Os ensaios em equipamentos diferentes são separados. As curvas aproximadas ou de referência são tracejadas.</p><p><a href="https://www.soundguys.com/what-is-mdaqs-104949/" target="_blank" rel="noopener">MDAQS</a>: estimativa laboratorial de qualidade sonora percebida, 1–5. Distorção é uma nota de perceção, não THD%. Não mede ANC.</p></details>
+      <details class="sourceDetails"><summary>Fontes e método</summary><div id="freqSources"></div><div id="mdaqSources"></div><p>Resposta em dB relativos a 1 kHz, frequência em escala logarítmica. Os ensaios em equipamentos diferentes são separados. As curvas aproximadas ou de referência são tracejadas. Bandas indicativas: graves 20–250 Hz, médios 250 Hz–4 kHz e agudos 4–20 kHz (<a href="https://www.soundguys.com/compare/?products=bose-quietcomfort-headphones-2nd-gen%2Cbose-quietcomfort-ultra-1st-gen" target="_blank" rel="noopener">SoundGuys</a>).</p><p><a href="https://www.soundguys.com/what-is-mdaqs-104949/" target="_blank" rel="noopener">MDAQS</a>: estimativa laboratorial de qualidade sonora percebida, 1–5. Distorção é uma nota de perceção, não THD%. Não mede ANC.</p></details>
     </div>
   </div>
-  <div id="specSection" class="spec-section" hidden><h2>Especificações</h2><div class="table-wrap"><table class="spec-table"><thead id="specHead"></thead><tbody id="specTable"></tbody></table></div></div>
+  <div id="specSection" class="spec-section"><h2>Especificações</h2><div class="table-wrap" id="specWrap"><table class="spec-table"><thead id="specHead"></thead><tbody id="specTable"></tbody></table></div></div>
 </section>
 <section id="catalog" class="view" hidden>
   <div class="heading"><h1>Catálogo <span id="catalogCount" class="count"></span></h1><div class="segments" role="group" aria-label="Vista do catálogo"><button id="listTab" aria-pressed="true">Lista</button><button id="scatterTab" aria-pressed="false">Preço × som</button></div></div>
   <div class="filter-row">
     <label class="search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="catalogSearch" type="search" placeholder="Pesquisar auriculares" aria-label="Pesquisar auriculares"></label>
-    <div class="segments cap" role="group" aria-label="Orçamento"><button id="allBudget" aria-pressed="true">Todos</button><button id="budget" aria-pressed="false">Até 60 €</button></div>
+    <label class="budget-control"><span>Até</span><input id="catalogBudget" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Sem limite" aria-label="Preço máximo no catálogo"><span>€</span><button type="button" class="clear-budget" id="clearCatalogBudget" aria-label="Limpar orçamento no catálogo" hidden>×</button></label>
     <select id="catalogFit" aria-label="Tipo de encaixe"><option value="">Qualquer encaixe</option><option value="sealed">Vedado</option><option value="open">Aberto</option></select>
     <select id="catalogSort" aria-label="Ordenar por"><option value="mdaq">Som (MDAQS)</option><option value="price">Preço ↑</option><option value="batteryANC">Bateria ANC</option><option value="batteryOff">Bateria sem ANC</option><option value="name">Nome A–Z</option></select>
   </div>
@@ -60,7 +59,7 @@
         <option value="batteryANC">Bateria com ANC</option><option value="batteryOff">Bateria sem ANC</option><option value="batteryCase">Bateria com caixa</option><option value="price">Preço</option>
       </optgroup>
     </select>
-    <div class="segments" role="group" aria-label="Orçamento no ranking"><button id="rankAll" aria-pressed="true">Geral</button><button id="rankBudget" aria-pressed="false">Até 60 €</button></div>
+    <label class="budget-control"><span>Até</span><input id="rankingBudget" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Sem limite" aria-label="Preço máximo nos rankings"><span>€</span><button type="button" class="clear-budget" id="clearRankBudget" aria-label="Limpar orçamento nos rankings" hidden>×</button></label>
   </div>
   <div id="metricExplain" class="metric-explain"></div>
   <div class="rank-head"><span>Top 10</span><span>Modelo</span><span class="rank-price-head" id="rankPriceHead">Preço</span><span id="rankMeasureHead"></span><span class="sr-only">Comparar</span></div>

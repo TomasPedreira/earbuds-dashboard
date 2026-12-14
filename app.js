@@ -51,7 +51,9 @@ function stateChip(row){return '<span class="state '+esc(norm(row.estado))+'">'+
 function fillSelect(id,items,selected,optional=false){const el=$(id);el.innerHTML=(optional?'<option value="">—</option>':"")+items.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");el.value=selected??items[0]??""}
 function legend(list){return '<div class="plotLegend">'+list.map((m,i)=>'<span><span class="legendDot" style="background:'+colors[Math.max(0,activeCompare.indexOf(m))]+'"></span>'+esc(m.name)+'</span>').join("")+'</div>'}
 function plotBase(w,h,content,aria){return '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(aria)+'" xmlns="http://www.w3.org/2000/svg">'+content+'</svg>'}
-let third=false, budgetOnly=false, showAll=false, currentCatalog=[], scatterModel=null;
+let third=false, budgetLimit=null, showAll=false, currentCatalog=[], scatterModel=null;
+const smallScreen=()=>typeof window.matchMedia==="function"&&window.matchMedia("(max-width: 600px)").matches;
+const inBudget=m=>budgetLimit===null||(priceFor(m.name)?.price??Infinity)<=budgetLimit;
 const fit=m=>m.fit==="Aberto"?"Aberto":"Vedado";
 const h=n=>Number.isFinite(n)?dec(n,Number.isInteger(n)?0:1)+" h":"—";
 const val=(n,unit="")=>n==null?"—":dec(n)+unit;
@@ -77,6 +79,7 @@ function renderCompare(){
 }
 function renderSummary(){
  const list=activeCompare,p=list.map(m=>priceFor(m.name)),delta=list.length===2;
+ $("compareSummary").classList.toggle("three-models",list.length===3);$("specWrap").classList.toggle("three-models",list.length===3);
  const numberRow=(name,fn,format,cls="")=>{
   const vals=list.map(fn);
   return '<tr><th scope="row">'+name+'</th>'+vals.map(v=>'<td class="'+cls+'">'+(v==null?"—":format(v))+'</td>').join("")+(delta?'<td class="delta">'+(vals.every(v=>Number.isFinite(v))?signed(vals[1]-vals[0],format):"—")+'</td>':"")+'</tr>';
@@ -96,17 +99,20 @@ function normalizedSeries(m){
  return {...r,values:n};
 }
 function renderFreq(){
- const limit=Number($("freqRange").value)||10000,ticks=[20,50,100,200,500,1000,2000,5000,10000,20000].filter(f=>f<=limit);
+ const limit=Number($("freqRange").value)||10000,ticks=(smallScreen()?[20,100,250,1000,4000,10000,20000]:[20,50,100,250,500,1000,2000,4000,10000,20000]).filter(f=>f<=limit);
  const data=activeCompare.flatMap(m=>{const series=normalizedSeries(m);return series?[{m,series,points:series.hz.map((f,i)=>({f,v:series.values[i]})).filter(p=>p.f>=20&&p.f<=limit)}]:[]});
  const groups=new Map();for(const d of data){if(!groups.has(d.series.group))groups.set(d.series.group,[]);groups.get(d.series.group).push(d)}
  const values=data.flatMap(d=>d.points.map(p=>p.v).filter(v=>v!=null&&Number.isFinite(v)));
  const low=Math.min(-10,Math.floor(Math.min(...values,0)/10)*10),high=Math.max(10,Math.ceil(Math.max(...values,0)/10)*10);
- const W=600,H=300,l=42,r=17,t=23,b=38,x=f=>l+Math.log(f/20)/Math.log(limit/20)*(W-l-r),y=v=>t+(high-v)/(high-low)*(H-t-b);
+ const W=smallScreen()?360:600,H=smallScreen()?235:300,l=smallScreen()?32:42,r=smallScreen()?13:17,t=28,b=smallScreen()?30:38,x=f=>l+Math.log(f/20)/Math.log(limit/20)*(W-l-r),y=v=>t+(high-v)/(high-low)*(H-t-b);
  const step=high-low>45?10:5,axisLabel=f=>f>=1000?String(f/1000).replace(".",",")+"k":String(f);
  function plot(group,list){
-  let c='<text x="0" y="12">dB</text><text x="'+(W-2)+'" y="'+(H-2)+'" text-anchor="end">Hz</text>';
+  const xBass=x(250),xTreble=x(4000),end=W-r,plotH=H-b-t;
+  let c='<rect class="band-bass" x="'+l+'" y="'+t+'" width="'+(xBass-l)+'" height="'+plotH+'"><title>Graves: 20–250 Hz</title></rect><rect class="band-treble" x="'+xTreble+'" y="'+t+'" width="'+(end-xTreble)+'" height="'+plotH+'"><title>Agudos: 4–20 kHz</title></rect><text class="band-label" x="'+((l+xBass)/2)+'" y="16" text-anchor="middle">Graves</text><text class="band-label" x="'+((xBass+xTreble)/2)+'" y="16" text-anchor="middle">Médios</text><text class="band-label" x="'+((xTreble+end)/2)+'" y="16" text-anchor="middle">Agudos</text><text x="0" y="12">dB</text><text x="'+(W-2)+'" y="'+(H-2)+'" text-anchor="end">Hz</text>';
+
   for(let v=low;v<=high+.001;v+=step)c+='<line class="grid '+(v===0?'zero':'')+'" x1="'+l+'" x2="'+(W-r)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text text-anchor="end" x="'+(l-7)+'" y="'+(y(v)+4)+'">'+(v>0?"+":"")+v+'</text>';
   ticks.forEach(f=>{c+='<line class="grid" x1="'+x(f)+'" x2="'+x(f)+'" y1="'+t+'" y2="'+(H-b)+'"/><text x="'+x(f)+'" y="'+(H-16)+'" text-anchor="middle">'+axisLabel(f)+'</text>'});
+  c+='<line class="band-edge" x1="'+xBass+'" x2="'+xBass+'" y1="'+t+'" y2="'+(H-b)+'"/><line class="band-edge" x1="'+xTreble+'" x2="'+xTreble+'" y1="'+t+'" y2="'+(H-b)+'"/>';
   list.forEach(({m,series,points})=>{
     const col=color(m),dash=["shared","proxy","digitized"].includes(series.kind);
     const segments=[[]];for(const p of points){if(p.v==null||!Number.isFinite(p.v)){if(segments.at(-1).length)segments.push([])}else segments.at(-1).push(p)}
@@ -121,7 +127,7 @@ function renderFreq(){
  $("freqSources").innerHTML=activeCompare.map(m=>'<div class="curveSource">'+titleDot(m)+'<b>'+esc(m.name)+'</b> · '+esc(curveStatus(m))+(curveInfo(m)?'<small>'+esc(curveInfo(m))+'</small>':"")+'<div class="curveLinks">'+curveLink(m,"Curva / fonte")+(m.response?.external?link(m.response.external,m.response.externalLabel||"Outro ensaio"):"")+(m.response?.variantEvidence?link(m.response.variantEvidence,"Variantes"):"")+'</div></div>').join("");
 }
 function renderMdaq(){
- const list=activeCompare.filter(m=>m.mdaqs),labels=["Timbre","Distorção","Imersão","Global"],W=600,H=300,l=36,r=12,t=25,b=32,y=v=>t+(5-v)/4*(H-t-b);let c="";
+ const list=activeCompare.filter(m=>m.mdaqs),labels=["Timbre","Distorção","Imersão","Global"],W=smallScreen()?360:600,H=smallScreen()?230:300,l=smallScreen()?27:36,r=12,t=25,b=32,y=v=>t+(5-v)/4*(H-t-b);let c="";
  for(let v=1;v<=5;v++)c+='<line class="grid" x1="'+l+'" x2="'+(W-r)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(l-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>';
  const group=(W-l-r)/4,bar=Math.min(33,group/(activeCompare.length+1.3));
  labels.forEach((label,i)=>{c+='<text x="'+(l+group*(i+.5))+'" y="'+(H-8)+'" text-anchor="middle">'+label+'</text>';
@@ -152,7 +158,7 @@ function renderCatalog(){
  if(!db)return;
  const q=norm($("catalogSearch").value),sort=$("catalogSort").value||"mdaq",type=$("catalogFit").value;
  const sortValue=m=>sort==="mdaq"?m.mdaqs?.[3]:sort==="price"?priceFor(m.name)?.price:sort==="batteryANC"?m.anc?m.batteryANC:null:sort==="batteryOff"?m.batteryOff:m.name;
- let list=db.models.filter(m=>(!q||norm([m.name,m.brand,m.codecs].join(" ")).includes(q))&&(!budgetOnly||((priceFor(m.name)?.price??Infinity)<=60))&&(!type||(type==="open"?m.fit==="Aberto":m.fit!=="Aberto")));
+ let list=db.models.filter(m=>(!q||norm([m.name,m.brand,m.codecs].join(" ")).includes(q))&&inBudget(m)&&(!type||(type==="open"?m.fit==="Aberto":m.fit!=="Aberto")));
  list.sort((a,b)=>{if(sort==="name")return a.name.localeCompare(b.name,"pt");let av=sortValue(a),bv=sortValue(b);return (sort==="price"?(av??Infinity)-(bv??Infinity):(bv??-Infinity)-(av??-Infinity))||a.name.localeCompare(b.name,"pt")});
  currentCatalog=list;
  $("catalogCount").textContent=list.length;
@@ -167,7 +173,7 @@ function renderCatalog(){
 function renderScatter(){
  const points=currentCatalog.flatMap(m=>{const p=priceFor(m.name);return m.mdaqs?.[3]!=null&&p?[{m,p}]:[]});
  if(!points.length){$("scatterChart").innerHTML=empty("Sem modelos com preço e MDAQS.");$("scatterSelection").innerHTML="";return}
- const W=780,H=400,l=48,r=25,t=30,b=43,maxX=Math.max(60,Math.ceil(Math.max(...points.map(d=>d.p.price))/25)*25),minY=Math.floor(Math.min(...points.map(d=>d.m.mdaqs[3]))*2)/2-.5, x=v=>l+v/maxX*(W-l-r),y=v=>H-b-(v-minY)/(5-minY)*(H-t-b);
+ const W=smallScreen()?360:780,H=smallScreen()?265:400,l=smallScreen()?33:48,r=smallScreen()?13:25,t=30,b=43,maxX=Math.max(60,Math.ceil(Math.max(...points.map(d=>d.p.price))/25)*25),minY=Math.floor(Math.min(...points.map(d=>d.m.mdaqs[3]))*2)/2-.5, x=v=>l+v/maxX*(W-l-r),y=v=>H-b-(v-minY)/(5-minY)*(H-t-b);
  let c='<text x="0" y="12">MDAQS</text><text x="'+(W-1)+'" y="'+(H-2)+'" text-anchor="end">€</text>';
  for(let v=Math.max(1,minY);v<=5.001;v+=.5)c+='<line class="grid" x1="'+l+'" x2="'+(W-r)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(l-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+dec(v)+'</text>';
  const incr=maxX<=100?20:maxX<=200?50:100;for(let p=0;p<=maxX;p+=incr)c+='<line class="grid" x1="'+x(p)+'" x2="'+x(p)+'" y1="'+t+'" y2="'+(H-b)+'"/><text x="'+x(p)+'" y="'+(H-16)+'" text-anchor="middle">'+p+'</text>';
@@ -176,7 +182,6 @@ function renderScatter(){
  const s=points.find(d=>d.m.name===scatterModel);
  $("scatterSelection").innerHTML=s?modelBtn(s.m.name)+' · '+money(s.p.price)+' · '+dec(s.m.mdaqs[3])+' / 5 &nbsp; <button class="pick" data-compare="'+esc(s.m.name)+'" aria-label="Comparar '+esc(s.m.name)+'">+</button>':"";
 }
-let rankBudget=false;
 const rankMetrics={
  overall:{label:"MDAQS / 5",value:m=>m.mdaqs?.[3],max:5,format:v=>dec(v),explain:"Estimativa da qualidade sonora percebida, combinando timbre, distorção e imersão. Quanto maior, melhor."},
  timbre:{label:"Timbre / 5",value:m=>m.mdaqs?.[0],max:5,format:v=>dec(v),explain:"Fidelidade do equilíbrio dos graves, médios e agudos e do detalhe temporal do áudio. Quanto maior, melhor."},
@@ -192,7 +197,7 @@ function renderRankings(){
  const key=$("rankMetric").value||"overall",metric=rankMetrics[key]||rankMetrics.overall,isSound=!!metric.max,ascending=key==="price";
  $("rankMeasureHead").textContent=metric.label;$("rankPriceHead").textContent=ascending?"Registo":"Preço";
  $("metricExplain").textContent=metric.explain;
- const filtered=db.models.filter(m=>!rankBudget||(priceFor(m.name)?.price??Infinity)<=60);
+ const filtered=db.models.filter(inBudget);
  const valid=filtered.map(m=>({m,v:metric.value(m),p:priceFor(m.name)})).filter(d=>Number.isFinite(d.v));
  valid.sort((a,b)=>(ascending?a.v-b.v:b.v-a.v)||a.m.name.localeCompare(b.m.name,"pt"));
  const cutoff=valid.slice(0,10),max=metric.max??Math.max(1,...cutoff.map(d=>d.v));
@@ -207,7 +212,7 @@ function renderRankings(){
   return '<div class="rank-row"><span class="rank-position">'+String(rank).padStart(2,"0")+'</span><span class="rank-name">'+modelBtn(m.name)+special+'</span><span class="rank-price">'+(p?'<a href="'+safeUrl(p.url)+'" target="_blank" rel="noopener" title="'+esc(p.loja+" · "+p.disponibilidade)+'">'+(ascending?dateShort(p.data):money(p.price))+'</a><small>'+(ascending?esc(p.loja):dateShort(p.data))+(offerTag(p)?" · "+esc(offerTag(p)):"")+'</small>':"—")+'</span><div class="rank-value '+(ascending?"no-bar":"")+'">'+bar+sourceLink+'</div><button class="pick '+(selected?"selected":"")+'" data-compare="'+esc(m.name)+'" aria-label="Comparar '+esc(m.name)+'" title="Comparar '+esc(m.name)+'">'+(selected?"✓":"+")+'</button></div>';
  }).join(""):empty("Sem dados para esta métrica.");
  const flags=cutoff.some(d=>d.m.name==="AirPods Pro 2 USB-C")&&isSound;
- $("rankFoot").innerHTML=valid.length+" de "+filtered.length+" modelos com dados"+(rankBudget?" · Limite sem portes":"")+(isSound?" · Ensaios e configurações podem variar":"")+(flags?" · † Pro 2: fonte de ensaio distinta":"")+".";
+ $("rankFoot").innerHTML=valid.length+" de "+filtered.length+" modelos com dados"+(budgetLimit!==null?" · Até "+money(budgetLimit)+" sem portes":"")+(isSound?" · Ensaios e configurações podem variar":"")+(flags?" · † Pro 2: fonte de ensaio distinta":"")+".";
 }
 
 function offerRows(){
@@ -225,7 +230,7 @@ function renderPrices(){
 function renderTrend(){
  let candidates=rows.filter(r=>r.modelo===$("trendModel").value&&allowed(r,$("priceStatus").value));
  const dates=[...new Set(candidates.map(r=>r.data))].sort(),points=dates.map(d=>({d,v:Math.min(...candidates.filter(r=>r.data===d).map(r=>r.price))}));if(!points.length){$("trendChart").innerHTML=empty("Sem histórico.");return}
- const W=560,H=260,l=50,r=30,t=22,b=35,lo=Math.max(0,Math.floor(Math.min(...points.map(p=>p.v))/10)*10-10),hi=Math.max(lo+20,Math.ceil(Math.max(...points.map(p=>p.v))/10)*10+10),x=i=>points.length===1?W/2:l+(Date.parse(points[i].d)-Date.parse(points[0].d))/(Date.parse(points.at(-1).d)-Date.parse(points[0].d))*(W-l-r),y=v=>t+(hi-v)/(hi-lo)*(H-t-b);
+ const W=smallScreen()?360:560,H=smallScreen()?230:260,l=smallScreen()?40:50,r=smallScreen()?20:30,t=22,b=35,lo=Math.max(0,Math.floor(Math.min(...points.map(p=>p.v))/10)*10-10),hi=Math.max(lo+20,Math.ceil(Math.max(...points.map(p=>p.v))/10)*10+10),x=i=>points.length===1?W/2:l+(Date.parse(points[i].d)-Date.parse(points[0].d))/(Date.parse(points.at(-1).d)-Date.parse(points[0].d))*(W-l-r),y=v=>t+(hi-v)/(hi-lo)*(H-t-b);
  let c="";for(let i=0;i<5;i++){const v=lo+i*(hi-lo)/4;c+='<line class="grid" x1="'+l+'" x2="'+(W-r)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(l-7)+'" y="'+(y(v)+4)+'" text-anchor="end">'+dec(v,0)+' €</text>'}
  if(points.length>1)c+='<polyline fill="none" stroke="#2864c7" stroke-width="2.5" points="'+points.map((p,i)=>x(i)+","+y(p.v)).join(" ")+'"/>';
  const every=Math.max(1,Math.ceil(points.length/6));
@@ -264,14 +269,21 @@ async function load(){
  ["modelA","modelB","modelC"].forEach(id=>$(id).addEventListener("change",renderCompare));
  $("addThird").onclick=()=>setThird(true);$("removeThird").onclick=()=>setThird(false);
  $("freqRange").onchange=renderFreq;$("freqTab").onclick=()=>togglePlot(true);$("mdaqTab").onclick=()=>togglePlot(false);
- $("allSpecs").onclick=()=>{const show=$("specSection").hidden;$("specSection").hidden=!show;$("allSpecs").setAttribute("aria-expanded",show);$("allSpecs").innerHTML=show?'Menos especificações ↑':'Mais especificações ↓'};
  ["catalogSearch","catalogFit","catalogSort"].forEach(id=>$(id).addEventListener("input",()=>{showAll=false;renderCatalog()}));
- function setBudget(b){budgetOnly=b;showAll=false;$("allBudget").setAttribute("aria-pressed",!b);$("budget").setAttribute("aria-pressed",b);renderCatalog()}
- $("budget").onclick=()=>setBudget(true);$("allBudget").onclick=()=>setBudget(false);
  $("showMore").onclick=()=>{showAll=!showAll;renderCatalog()};$("listTab").onclick=()=>toggleCatalog(true);$("scatterTab").onclick=()=>toggleCatalog(false);
  $("rankMetric").onchange=renderRankings;
- function setRankBudget(b){rankBudget=b;$("rankAll").setAttribute("aria-pressed",!b);$("rankBudget").setAttribute("aria-pressed",b);renderRankings()}
- $("rankAll").onclick=()=>setRankBudget(false);$("rankBudget").onclick=()=>setRankBudget(true);
+ function updateBudget(raw){
+  const v=readNum(raw);budgetLimit=Number.isFinite(v)&&v>=0?v:null;
+  const text=budgetLimit===null?"":String(budgetLimit);
+  ["catalogBudget","rankingBudget"].forEach(id=>{if($(id).value!==text&&$(id)!==document.activeElement)$(id).value=text});
+  $("clearCatalogBudget").hidden=budgetLimit===null;$("clearRankBudget").hidden=budgetLimit===null;
+  showAll=false;renderCatalog();renderRankings();
+ }
+ ["catalogBudget","rankingBudget"].forEach(id=>$(id).addEventListener("input",e=>updateBudget(e.target.value)));
+ $("clearCatalogBudget").onclick=()=>{$("catalogBudget").value="";$("rankingBudget").value="";updateBudget("")};
+ $("clearRankBudget").onclick=$("clearCatalogBudget").onclick;
+ if(typeof window.matchMedia==="function"){const mq=window.matchMedia("(max-width: 600px)");mq.addEventListener("change",()=>{renderFreq();renderMdaq();renderScatter();renderTrend()})}
+
  $("metricGuide").onclick=()=>$("metricsDialog").showModal();$("closeMetrics").onclick=()=>$("metricsDialog").close();
  ["trendModel","priceDate","priceStatus"].forEach(id=>$(id).addEventListener("change",renderPrices));
  $("closeDetail").onclick=()=>$("detail").close();
