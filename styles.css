@@ -35,3 +35,10 @@
   .footer{margin-top:23px}.dialog-top h2{font-size:20px}dialog{padding:19px;width:calc(100% - 24px);max-height:88dvh}
 }
 @media(max-width:360px){.shell{padding-left:12px;padding-right:12px}.compare-table .price-cell{font-size:15px}.rank-head,.rank-row{grid-template-columns:22px minmax(0,1fr) 62px minmax(43px,.5fr) 31px}.rank-name .model-link{font-size:11px}.rank-price,.rank-price-head{font-size:10px}.rank-number{font-size:11px}.rank-row .pick{width:29px}nav a{font-size:12px}}
+@media(max-width:600px){
+ #catalog .filter-row .budget-control{flex:1 1 100%;width:100%}
+ #catalog .filter-row select{flex:1 1 calc(50% - 4px);max-width:calc(50% - 4px)}
+ #catalog .heading{gap:8px}#catalog .heading h1{white-space:nowrap;font-size:23px}
+ #catalog .heading .segments button{font-size:11px;padding:6px 8px}
+ .rank-head>span:first-child{font-size:0}.rank-head>span:first-child::after{content:"#";font-size:10px}
+}
