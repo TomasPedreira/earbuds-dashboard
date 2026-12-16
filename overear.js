@@ -135,7 +135,7 @@ function setThird(on){
  syncChoices();renderCompare();
 }
 function renderCompare(){
- syncChoices();activeCompare=[...new Set(selectedNames())].map(getModel).filter(Boolean);renderSummary();renderFreq();renderMdaq();renderSpec();renderCatalog();renderRankings();
+ syncChoices();activeCompare=[...new Set(selectedNames())].map(getModel).filter(Boolean);renderPhotos();renderSummary();renderFreq();renderMdaq();renderSpec();renderCatalog();renderRankings();
 }
 function modelPhoto(m){
  const ph=photos[m.name];
@@ -147,6 +147,18 @@ function modelPhoto(m){
  const img='<img src="'+url+'" alt="'+alt+'" width="120" height="94" loading="eager" decoding="async" referrerpolicy="no-referrer">';
  return source==="#"?'<span class="model-photo">'+img+'</span>':'<a class="model-photo" href="'+source+'" target="_blank" rel="noopener noreferrer" aria-label="Fonte da fotografia de '+esc(m.name)+'" title="Fonte da fotografia; a cor pode diferir da oferta">'+img+'</a>';
 }
+function renderPhotos(){
+ const panel=$("comparePhotos");
+ panel.setAttribute("style","--photo-count:"+activeCompare.length);
+ panel.innerHTML=activeCompare.map(modelPhoto).join("");
+ panel.hidden=!panel.querySelectorAll('img').length;
+ panel.querySelectorAll('img').forEach(img=>{const failed=()=>{
+  const frame=img.parentElement;
+  frame.setAttribute('data-missing','');frame.setAttribute('aria-hidden','true');
+  frame.removeAttribute('href');img.remove();
+  panel.hidden=!panel.querySelectorAll('img').length;
+ }; if(img.complete&&!img.naturalWidth)failed();else img.addEventListener('error',failed,{once:true});});
+}
 function renderSummary(){
  const list=activeCompare,p=list.map(m=>priceFor(m.name)),delta=list.length===2;
  $("compareSummary").classList.toggle("three-models",list.length===3);$("specWrap").classList.toggle("three-models",list.length===3);
@@ -154,20 +166,14 @@ function renderSummary(){
   const vals=list.map(fn);
   return '<tr><th scope="row">'+name+'</th>'+vals.map(v=>'<td class="'+cls+'">'+(v==null?"—":format(v))+'</td>').join("")+(delta?'<td class="delta">'+(vals.every(v=>Number.isFinite(v))?signed(vals[1]-vals[0],format):"—")+'</td>':"")+'</tr>';
  };
- let head='<thead><tr><th></th>'+list.map(m=>'<th scope="col" class="model-heading">'+modelPhoto(m)+titleDot(m)+esc(m.name)+'</th>').join("")+(delta?'<th class="delta">'+metricHelp('delta','Δ')+'</th>':"")+'</tr></thead>';
+ let head='<thead><tr><th></th>'+list.map(m=>'<th scope="col">'+titleDot(m)+esc(m.name)+'</th>').join("")+(delta?'<th class="delta">'+metricHelp('delta','Δ')+'</th>':"")+'</tr></thead>';
  let body='<tr><th scope="row">'+metricHelp('price','Preço')+'</th>'+p.map(r=>'<td class="price-cell">'+(r?'<a href="'+safeUrl(r.url)+'" target="_blank" rel="noopener" title="'+esc(r.loja+" / "+cleanText(r.disponibilidade))+'">'+money(r.price)+'</a><small>'+esc(r.loja)+(offerTag(r)?"<br>"+esc(offerTag(r)):"")+'</small>':"—")+'</td>').join("")+(delta?'<td class="delta">'+(p.every(Boolean)?signed(p[1].price-p[0].price,money):"—")+'</td>':"")+'</tr>';
  body+=numberRow(metricHelp("overall","Som previsto / 5"),m=>m.mdaqs?.[3],v=>dec(v));
  body+=numberRow(metricHelp("batteryANC","Bateria ANC"),m=>m.anc?m.batteryANC:null,h);
  body+=numberRow(metricHelp("batteryOff","Sem ANC"),m=>m.batteryOff,h);
  body+=numberRow(metricHelp("weight","Peso"),m=>m.weightG,v=>dec(v,0)+" g");
  body+='<tr><th scope="row">'+metricHelp('anc','ANC')+'</th>'+list.map(m=>'<td>'+ (m.anc==null?"—":m.anc?"Sim":"Não")+'</td>').join("")+(delta?'<td></td>':"")+'</tr>';
- const summary=$("compareSummary");
- summary.innerHTML='<table class="compare-table">'+head+'<tbody>'+body+'</tbody></table>';
- summary.querySelectorAll('img').forEach(img=>{const failed=()=>{
-  const frame=img.parentElement;
-  frame.setAttribute('data-missing','');frame.setAttribute('aria-hidden','true');
-  frame.removeAttribute('href');img.remove();
- }; if(img.complete&&!img.naturalWidth)failed();else img.addEventListener('error',failed,{once:true});});
+ $("compareSummary").innerHTML='<table class="compare-table">'+head+'<tbody>'+body+'</tbody></table>';
 }
 function normalizedSeries(m){
  const r=m.response;if(!r?.db)return null;

@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Headphones Lab</title>
 <link rel="stylesheet" href="styles.css?v=11">
-<script defer src="overear.js?v=2"></script>
+<script defer src="overear.js?v=3"></script>
 <style>
-.compare-table .model-heading {vertical-align:bottom}
-.model-heading .model-photo {display:flex;align-items:center;justify-content:center;overflow:hidden;height:94px;margin:0 0 7px;border-radius:6px;background:#fff}
-.model-heading .model-photo img {width:100%;height:100%;object-fit:contain;display:block}
-.model-heading .model-photo[data-missing] {visibility:hidden}
+.compare-photos {display:grid;grid-template-columns:repeat(var(--photo-count,2),minmax(0,1fr));gap:clamp(8px,2.4vw,36px);max-width:900px;margin:0 auto 24px}
+.compare-photos .model-photo {display:flex;align-items:flex-start;justify-content:center;height:clamp(198px,24vw,245px);min-width:0}
+.compare-photos .model-photo img {display:block;width:100%;height:100%;object-fit:contain;object-position:center top}
+.model-photo[data-missing] {visibility:hidden}
 @media (max-width:600px) {
-  .model-heading .model-photo {height:68px;margin-bottom:5px}
+  .compare-photos {margin-bottom:16px}
+  .compare-photos .model-photo {height:clamp(128px,38vw,155px)}
   .table-wrap.three-models .compare-table {min-width:0}
   .three-models .compare-table .price-cell {font-size:clamp(12px,4vw,16px)}
 }
@@ -34,6 +35,7 @@
     <div id="thirdSelect" class="third" hidden><label class="model-select" style="--series:#178678"><span class="dot"></span><select id="modelC" aria-label="Terceiro modelo"></select></label><button class="icon" id="removeThird" title="Remover terceiro modelo" aria-label="Remover terceiro modelo">×</button></div>
     <button id="addThird" class="add" type="button">+ Modelo</button>
   </div>
+  <div id="comparePhotos" class="compare-photos" hidden></div>
   <div class="comparison">
     <div class="summary">
       <div class="table-wrap" id="compareSummary"></div>
