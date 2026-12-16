@@ -304,7 +304,7 @@ const aliases={overview:"compare",acoustics:"compare",database:"catalog"};
 function route(){
  const raw=location.hash.slice(1),v=aliases[raw]||raw,id=["compare","catalog","rankings","prices"].includes(v)?v:"compare";
  ["compare","catalog","rankings","prices"].forEach(s=>$(s).hidden=s!==id);
- document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+id?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+ document.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")==="#"+id?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
  window.scrollTo({top:0,behavior:"instant"});
 }
 window.addEventListener("hashchange",route);

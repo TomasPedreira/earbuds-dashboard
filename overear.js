@@ -11,7 +11,7 @@ const link=(url,label)=>url?'<a class="sourceLink" href="'+safeUrl(url)+'" targe
 const modelBtn=name=>'<button class="model-link" data-model="'+esc(name)+'">'+esc(name)+'</button>';
 const empty=message=>'<div class="empty">'+esc(message)+'</div>';
 const colors=["#2864c7","#c66a36","#178678"];
-let db, models, rows, latest, mode="general", weights=[], activeCompare=[];
+let photos={}, db, models, rows, latest, mode="general", weights=[], activeCompare=[];
 function parseCSV(input){
   const text=input.replace(/^\uFEFF/,"");let cells=[],field="",quoted=false,results=[];
   for(let i=0;i<text.length;i++){const ch=text[i];
@@ -137,6 +137,16 @@ function setThird(on){
 function renderCompare(){
  syncChoices();activeCompare=[...new Set(selectedNames())].map(getModel).filter(Boolean);renderSummary();renderFreq();renderMdaq();renderSpec();renderCatalog();renderRankings();
 }
+function modelPhoto(m){
+ const ph=photos[m.name];
+ if(!ph?.url)return '<span class="model-photo" data-missing aria-hidden="true"></span>';
+ const url=/^photos\/[\w.-]+\.(?:jpg|jpeg|png|webp)$/i.test(ph.url)?esc(ph.url):safeUrl(ph.url);
+ if(url==="#")return '<span class="model-photo" data-missing aria-hidden="true"></span>';
+ const source=safeUrl(ph.source||ph.url);
+ const alt=esc(ph.alt||m.name);
+ const img='<img src="'+url+'" alt="'+alt+'" width="120" height="94" loading="eager" decoding="async" referrerpolicy="no-referrer">';
+ return source==="#"?'<span class="model-photo">'+img+'</span>':'<a class="model-photo" href="'+source+'" target="_blank" rel="noopener noreferrer" aria-label="Fonte da fotografia de '+esc(m.name)+'" title="Fonte da fotografia; a cor pode diferir da oferta">'+img+'</a>';
+}
 function renderSummary(){
  const list=activeCompare,p=list.map(m=>priceFor(m.name)),delta=list.length===2;
  $("compareSummary").classList.toggle("three-models",list.length===3);$("specWrap").classList.toggle("three-models",list.length===3);
@@ -144,14 +154,20 @@ function renderSummary(){
   const vals=list.map(fn);
   return '<tr><th scope="row">'+name+'</th>'+vals.map(v=>'<td class="'+cls+'">'+(v==null?"—":format(v))+'</td>').join("")+(delta?'<td class="delta">'+(vals.every(v=>Number.isFinite(v))?signed(vals[1]-vals[0],format):"—")+'</td>':"")+'</tr>';
  };
- let head='<thead><tr><th></th>'+list.map(m=>'<th scope="col">'+titleDot(m)+esc(m.name)+'</th>').join("")+(delta?'<th class="delta">'+metricHelp('delta','Δ')+'</th>':"")+'</tr></thead>';
+ let head='<thead><tr><th></th>'+list.map(m=>'<th scope="col" class="model-heading">'+modelPhoto(m)+titleDot(m)+esc(m.name)+'</th>').join("")+(delta?'<th class="delta">'+metricHelp('delta','Δ')+'</th>':"")+'</tr></thead>';
  let body='<tr><th scope="row">'+metricHelp('price','Preço')+'</th>'+p.map(r=>'<td class="price-cell">'+(r?'<a href="'+safeUrl(r.url)+'" target="_blank" rel="noopener" title="'+esc(r.loja+" / "+cleanText(r.disponibilidade))+'">'+money(r.price)+'</a><small>'+esc(r.loja)+(offerTag(r)?"<br>"+esc(offerTag(r)):"")+'</small>':"—")+'</td>').join("")+(delta?'<td class="delta">'+(p.every(Boolean)?signed(p[1].price-p[0].price,money):"—")+'</td>':"")+'</tr>';
  body+=numberRow(metricHelp("overall","Som previsto / 5"),m=>m.mdaqs?.[3],v=>dec(v));
  body+=numberRow(metricHelp("batteryANC","Bateria ANC"),m=>m.anc?m.batteryANC:null,h);
  body+=numberRow(metricHelp("batteryOff","Sem ANC"),m=>m.batteryOff,h);
  body+=numberRow(metricHelp("weight","Peso"),m=>m.weightG,v=>dec(v,0)+" g");
  body+='<tr><th scope="row">'+metricHelp('anc','ANC')+'</th>'+list.map(m=>'<td>'+ (m.anc==null?"—":m.anc?"Sim":"Não")+'</td>').join("")+(delta?'<td></td>':"")+'</tr>';
- $("compareSummary").innerHTML='<table class="compare-table">'+head+'<tbody>'+body+'</tbody></table>';
+ const summary=$("compareSummary");
+ summary.innerHTML='<table class="compare-table">'+head+'<tbody>'+body+'</tbody></table>';
+ summary.querySelectorAll('img').forEach(img=>{const failed=()=>{
+  const frame=img.parentElement;
+  frame.setAttribute('data-missing','');frame.setAttribute('aria-hidden','true');
+  frame.removeAttribute('href');img.remove();
+ }; if(img.complete&&!img.naturalWidth)failed();else img.addEventListener('error',failed,{once:true});});
 }
 function normalizedSeries(m){
  const r=m.response;if(!r?.db)return null;
@@ -310,7 +326,7 @@ const aliases={overview:"compare",acoustics:"compare",database:"catalog"};
 function route(){
  const raw=location.hash.slice(1),v=aliases[raw]||raw,id=["compare","catalog","rankings","prices"].includes(v)?v:"compare";
  ["compare","catalog","rankings","prices"].forEach(s=>$(s).hidden=s!==id);
- document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+id?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+ document.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")==="#"+id?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
  window.scrollTo({top:0,behavior:"instant"});
 }
 window.addEventListener("hashchange",route);
@@ -323,7 +339,7 @@ function toggleCatalog(showList){
 }
 async function load(){
  try{
- const [a,b]=await Promise.all([fetch("overear-catalog.json",{cache:"no-cache"}),fetch("overear-prices.csv",{cache:"no-cache"})]);if(!a.ok||!b.ok)throw Error("Não foi possível carregar os dados");
+ const [a,b,ph]=await Promise.all([fetch("overear-catalog.json",{cache:"no-cache"}),fetch("overear-prices.csv",{cache:"no-cache"}),fetch("photos.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))]);photos=ph&&typeof ph==="object"&&!Array.isArray(ph)?ph:{};if(!a.ok||!b.ok)throw Error("Não foi possível carregar os dados");
  db=await a.json();rows=parseCSV(await b.text()).map(parsed).filter(r=>r.modelo&&Number.isFinite(r.price));models=new Map(db.models.map(m=>[m.name,m]));latest=rows.map(r=>r.data).sort().at(-1);
  const [first,second,third]=db.defaults||db.models.slice(0,3).map(m=>m.name); selectName("modelA",first);selectName("modelB",second);selectName("modelC",third);selectName("trendModel",first);
  ["modelA","modelB","modelC"].forEach(id=>$(id).addEventListener("change",renderCompare));

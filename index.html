@@ -5,7 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Headphones Lab</title>
 <link rel="stylesheet" href="styles.css?v=11">
-<script defer src="overear.js?v=1"></script>
+<script defer src="overear.js?v=2"></script>
+<style>
+.compare-table .model-heading {vertical-align:bottom}
+.model-heading .model-photo {display:flex;align-items:center;justify-content:center;overflow:hidden;height:94px;margin:0 0 7px;border-radius:6px;background:#fff}
+.model-heading .model-photo img {width:100%;height:100%;object-fit:contain;display:block}
+.model-heading .model-photo[data-missing] {visibility:hidden}
+@media (max-width:600px) {
+  .model-heading .model-photo {height:68px;margin-bottom:5px}
+  .table-wrap.three-models .compare-table {min-width:0}
+  .three-models .compare-table .price-cell {font-size:clamp(12px,4vw,16px)}
+}
+</style>
 </head>
 <body>
 <header><div class="shell header">
