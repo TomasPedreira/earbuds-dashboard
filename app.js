@@ -36,10 +36,26 @@ function allowed(r,kind){return kind==="all"||isObserved(r)||(kind==="available"
 function minByModel(rr){let map=new Map();for(const r of rr){if(!map.has(r.modelo)||r.price<map.get(r.modelo).price)map.set(r.modelo,r)}return [...map.values()]}
 function expired(r){const today=new Date().toISOString().slice(0,10);return norm(r.disponibilidade).includes("off10 ate 14/12")&&today>"2026-12-14"}
 function lastAmong(rr){if(!rr.length)return null;const day=rr.map(r=>r.data).sort().at(-1);return rr.filter(r=>r.data===day).sort((a,b)=>a.price-b.price)[0]}
-function latestFor(name,includeMarket=false,excludeExpired=false){
-  return lastAmong(rows.filter(x=>x.modelo===name&&(isObserved(x)||(includeMarket&&isMarketplace(x)))&&(!excludeExpired||!expired(x))))
+// Rows are append-only; if two entries share a date, the last entry wins.
+function listingKey(r){
+ return JSON.stringify([r.modelo,norm(r.loja).trim(),r.url?.trim()||norm(r.referencia_base_PT).trim()]);
 }
-function priceFor(name){return latestFor(name,true,true)||lastAmong(rows.filter(r=>r.modelo===name&&!expired(r)))}
+function latestListings(rr){
+ const current=new Map();
+ for(const r of rr){
+  const key=listingKey(r),old=current.get(key);
+  if(!old||r.data>=old.data)current.set(key,r);
+ }
+ return [...current.values()];
+}
+function currentPriceCandidates(name){
+ return latestListings(rows.filter(r=>r.modelo===name))
+  .filter(r=>(isObserved(r)||isMarketplace(r))&&!expired(r));
+}
+function priceFor(name){
+ const current=latestListings(rows.filter(r=>r.modelo===name));
+ return lastAmong(currentPriceCandidates(name))||lastAmong(current.filter(r=>["referencia","indicativo"].includes(norm(r.estado))&&!expired(r)));
+}
 function priceLabel(row){
  if(!row||isObserved(row))return "";
  if(isMarketplace(row))return "Marketplace";
@@ -255,10 +271,6 @@ function renderRankings(){
  $("rankFoot").textContent=valid.length+" de "+filtered.length+" modelos com dados"+(cutoff.length>10?". Empates na 10.ª posição incluídos":"")+(flags?". † Pro 2: fonte de ensaio distinta":"");
 }
 
-function currentPriceCandidates(name){
- const all=rows.filter(r=>r.modelo===name&&!expired(r)),verified=all.filter(r=>isObserved(r)||isMarketplace(r));
- return verified.length?verified:all;
-}
 function offerRows(){
  const list=currentPriceCandidates($("trendModel").value),day=list.map(r=>r.data).sort().at(-1);
  return list.filter(r=>r.data===day).sort((a,b)=>a.price-b.price);
@@ -268,17 +280,17 @@ function displayAvailability(r){
 }
 function renderPrices(){
  const list=offerRows();
- $("offers").innerHTML=list.length?list.map(r=>'<article class="offer"><div><a href="'+safeUrl(r.url)+'" target="_blank" rel="noopener">'+esc(r.loja)+' ↗</a>'+(offerTag(r)?'<small>'+esc(offerTag(r))+'</small>':"")+'<div class="availability">'+esc(displayAvailability(r))+'</div></div><div class="amount">'+money(r.price)+'<small>'+(r.shipping==null?"Portes por confirmar":r.shipping===0?"Portes grátis":"Portes "+money(r.shipping))+'</small></div></article>').join(""):empty("Sem preços disponíveis.");
+ $("offers").innerHTML=list.length?list.map(r=>'<article class="offer"><div><a href="'+safeUrl(r.url)+'" target="_blank" rel="noopener">'+esc(r.loja)+' ↗</a>'+(offerTag(r)?'<small>'+esc(offerTag(r))+'</small>':"")+'<div class="availability">'+esc((r.data!==latest?fmtDate(r.data)+" · ":"")+displayAvailability(r))+'</div></div><div class="amount">'+money(r.price)+'<small>'+(r.shipping==null?"Portes por confirmar":r.shipping===0?"Portes grátis":"Portes "+money(r.shipping))+'</small></div></article>').join(""):empty("Sem oferta disponível confirmada.");
  renderTrend();
 }
 function renderTrend(){
  let candidates=rows.filter(r=>r.modelo===$("trendModel").value&&(isObserved(r)||isMarketplace(r)));
- const dates=[...new Set(candidates.map(r=>r.data))].sort(),points=dates.map(d=>({d,v:Math.min(...candidates.filter(r=>r.data===d).map(r=>r.price))}));if(!points.length){$("trendChart").innerHTML=empty("Sem histórico.");return}
+ const dates=[...new Set(candidates.map(r=>r.data))].sort(),points=dates.map(d=>{const offer=candidates.filter(r=>r.data===d).sort((a,b)=>a.price-b.price)[0];return {d,v:offer.price,offer}});if(!points.length){$("trendChart").innerHTML=empty("Sem histórico.");return}
  const W=smallScreen()?360:560,H=smallScreen()?230:260,l=smallScreen()?40:50,r=smallScreen()?20:30,t=22,b=35,lo=Math.max(0,Math.floor(Math.min(...points.map(p=>p.v))/10)*10-10),hi=Math.max(lo+20,Math.ceil(Math.max(...points.map(p=>p.v))/10)*10+10),x=i=>points.length===1?W/2:l+(Date.parse(points[i].d)-Date.parse(points[0].d))/(Date.parse(points.at(-1).d)-Date.parse(points[0].d))*(W-l-r),y=v=>t+(hi-v)/(hi-lo)*(H-t-b);
  let c="";for(let i=0;i<5;i++){const v=lo+i*(hi-lo)/4;c+='<line class="grid" x1="'+l+'" x2="'+(W-r)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(l-7)+'" y="'+(y(v)+4)+'" text-anchor="end">'+dec(v,0)+' €</text>'}
  if(points.length>1)c+='<polyline fill="none" stroke="#2864c7" stroke-width="2.5" points="'+points.map((p,i)=>x(i)+","+y(p.v)).join(" ")+'"/>';
  const every=Math.max(1,Math.ceil(points.length/6));
- points.forEach((p,i)=>{c+='<circle cx="'+x(i)+'" cy="'+y(p.v)+'" fill="#2864c7" r="4"><title>'+esc(fmtDate(p.d)+": "+money(p.v))+'</title></circle>';if(i%every===0||i===points.length-1)c+='<text x="'+x(i)+'" y="'+(H-12)+'" text-anchor="middle">'+esc(dateShort(p.d))+'</text>';if(points.length<=6)c+='<text x="'+x(i)+'" y="'+(y(p.v)-11)+'" text-anchor="middle">'+money(p.v)+'</text>'});
+ points.forEach((p,i)=>{c+='<circle cx="'+x(i)+'" cy="'+y(p.v)+'" fill="#2864c7" r="4"><title>'+esc(fmtDate(p.d)+": "+money(p.v)+" / "+p.offer.loja+(offerTag(p.offer)?" / "+offerTag(p.offer):""))+'</title></circle>';if(i%every===0||i===points.length-1)c+='<text x="'+x(i)+'" y="'+(H-12)+'" text-anchor="middle">'+esc(dateShort(p.d))+'</text>';if(points.length<=6)c+='<text x="'+x(i)+'" y="'+(y(p.v)-11)+'" text-anchor="middle">'+money(p.v)+'</text>'});
  $("trendChart").innerHTML=plotBase(W,H,c,"Mínimo diário de "+$("trendModel").value);
 }
 function showDetail(name){
