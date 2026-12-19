@@ -116,6 +116,8 @@ const smallScreen=()=>typeof window.matchMedia==="function"&&window.matchMedia("
 const inBudget=m=>budgetLimit===null||(priceFor(m.name)?.price??Infinity)<=budgetLimit;
 const fit=m=>m.fit||"Over-ear";
 const h=n=>Number.isFinite(n)?dec(n,Number.isInteger(n)?0:1)+" h":"—";
+const measuredBattery=m=>[m.batteryTestLabel||h(m.batteryMeasured),m.batteryTestLab].filter(Boolean).join(" · ");
+const weightDisplay=m=>m.weightNote || (m.weightG==null?"—":dec(m.weightG,0)+" g");
 const val=(n,unit="")=>n==null?"—":dec(n)+unit;
 const color=m=>colors[activeCompare.indexOf(m)];
 const titleDot=m=>'<span class="legendDot" style="background:'+color(m)+'"></span>';
@@ -224,7 +226,7 @@ function renderSpec(){
  ["Preço",m=>{let r=priceFor(m.name);return r?money(r.price)+(offerTag(r)?" ("+offerTag(r)+")":""):"—"},"price"],
  ["Encaixe",m=>m.fit],["ANC",m=>m.anc==null?"—":m.anc?"Sim":"Não","anc"],["Som global",m=>value(m.mdaqs?.[3]," / 5"),"overall"],
  ["Timbre",m=>value(m.mdaqs?.[0]," / 5"),"timbre"],["Limpeza do som",m=>value(m.mdaqs?.[1]," / 5"),"distortion"],["Imersão",m=>value(m.mdaqs?.[2]," / 5"),"immersion"],["Diâmetro do driver",m=>value(m.driverMm," mm"),"driver"],["Potência de saída",m=>m.ratedOutputMw==null?"—":dec(m.ratedOutputMw,0)+" mW","power"],["Impedância",m=>value(m.impedanceOhm," Ω"),"impedance"],["SPL máximo",m=>value(m.maxSPLdB," dB SPL"),"spl"],["Sensibilidade",m=>m.sensitivityText||value(m.sensitivityDbAt1kHz," dB SPL (1 kHz)"),"sensitivity"],["Nível de saída declarado",m=>m.outputLevelText||"—","outputLevel"],["Nível sonoro no ensaio",m=>m.labLevelText||"—","labLevel"],["THD",m=>m.thdText||"—","thd"],
- ["Bateria com ANC",m=>value(m.batteryANC," h"),"batteryANC"],["Bateria sem ANC",m=>value(m.batteryOff," h"),"batteryOff"],["Bateria medida com ANC",m=>value(m.batteryMeasured," h"),"batteryMeasured"],["Peso",m=>m.weightG==null?"—":dec(m.weightG,0)+" g","weight"],["Atenuação a 103 Hz",m=>value(m.isolation100," dB"),"isolation"],["Multipoint",m=>m.multipoint==null?"—":m.multipoint===true?"Sim":m.multipoint===false?"Não":m.multipoint,"multipoint"],["Áudio por cabo",m=>m.wired],["Almofadas substituíveis",m=>m.pads],
+ ["Bateria com ANC",m=>value(m.batteryANC," h"),"batteryANC"],["Bateria sem ANC",m=>value(m.batteryOff," h"),"batteryOff"],["Bateria medida com ANC",m=>measuredBattery(m),"batteryMeasured"],["Peso",m=>weightDisplay(m),"weight"],["Atenuação a 103 Hz",m=>value(m.isolation100," dB"),"isolation"],["Multipoint",m=>m.multipoint==null?"—":m.multipoint===true?"Sim":m.multipoint===false?"Não":m.multipoint,"multipoint"],["Áudio por cabo",m=>m.wired],["Almofadas substituíveis",m=>m.pads],
  ["Bluetooth",m=>m.bluetooth,"bluetooth"],["Codecs",m=>m.codecs,"codecs"],["App / integração",m=>m.integration],["Carregamento",m=>m.charging],["Proteção IP",m=>m.ip,"ip"],["Notas técnicas",m=>m.notes||"—"]
  ];
  $("specHead").innerHTML='<tr><th>Característica</th>'+list.map(m=>'<th>'+modelBtn(m.name)+'</th>').join("")+'</tr>';
@@ -271,7 +273,7 @@ const rankMetrics={
  immersion:{label:"Imersão / 5",value:m=>m.mdaqs?.[2],max:5,format:v=>dec(v),explain:"Definição e localização dos sons no espaço (1–5). Quanto maior, melhor."},
  batteryANC:{label:"Horas",value:m=>m.anc?m.batteryANC:null,format:h,explain:"Autonomia anunciada dos auscultadores com cancelamento ativo de ruído ligado."},
  batteryOff:{label:"Horas",value:m=>m.batteryOff,format:h,explain:"Autonomia anunciada dos auscultadores com ANC desligado."},
- batteryMeasured:{label:"Horas",value:m=>m.batteryMeasured,format:h,explain:"Autonomia com ANC ligada, medida pela SoundGuys em teste de reprodução."},
+ batteryMeasured:{label:"Horas",value:m=>m.batteryMeasured,format:h,explain:"Autonomia com ANC ligada em testes independentes. Os protocolos variam entre laboratórios; os valores não são uma comparação direta."},
  weight:{label:"Peso",value:m=>m.weightG,format:v=>dec(v,0)+" g",explain:"Peso anunciado do mais leve para o mais pesado. Peso não é uma nota de conforto."},
  isolation:{label:"dB",value:m=>m.isolation100,format:v=>dec(v)+" dB",explain:"Atenuação total (passiva + ANC) medida pela SoundGuys a 103 Hz. Não mede o desempenho em todas as frequências."},
  price:{label:"Preço (€)",value:m=>priceFor(m.name)?.price,format:money,explain:"Preço sem portes, do mais baixo para o mais alto."}
@@ -289,7 +291,7 @@ function renderRankings(){
  $("rankingList").innerHTML=cutoff.length?cutoff.map(({m,v,p},i)=>{
   if(i===0||v!==previous)rank=i+1;previous=v;
   const source=isSound?mdaqSource(m):key==="price"?p?.url:key==="batteryMeasured"?m.batteryTestSource:key==="isolation"?m.labSource:m.specSource;
-  const value=metric.format(v),sourceLink=source?'<a class="rank-number" href="'+safeUrl(source)+'" target="_blank" rel="noopener" title="Ver fonte">'+value+'</a>':'<span class="rank-number">'+value+'</span>';
+  const value=key==="batteryMeasured"?esc(measuredBattery(m)):metric.format(v),sourceLink=source?'<a class="rank-number" href="'+safeUrl(source)+'" target="_blank" rel="noopener" title="Ver fonte">'+value+'</a>':'<span class="rank-number">'+value+'</span>';
 
   const bar=ascending?"":'<div class="rank-track" role="presentation"><span style="width:'+Math.min(100,v/max*100)+'%"></span></div>';
   const selected=selectedNames().includes(m.name);
@@ -324,7 +326,7 @@ function renderTrend(){
 function showDetail(name){
  const m=getModel(name);if(!m)return;const p=priceFor(name);
  $("detailTitle").textContent=name;
- const fields=[["Preço",p?money(p.price)+" ("+priceMeta(p)+")":"—"],["Som global",val(m.mdaqs?.[3]," / 5"),"overall"],["Timbre",val(m.mdaqs?.[0]," / 5"),"timbre"],["Limpeza",val(m.mdaqs?.[1]," / 5"),"distortion"],["Imersão",val(m.mdaqs?.[2]," / 5"),"immersion"],["Encaixe",m.fit],["ANC / bateria",m.anc==null?"—":m.anc?"Sim ("+h(m.batteryANC)+")":"Não"],["Bateria sem ANC",h(m.batteryOff)],["Bateria medida com ANC",h(m.batteryMeasured),"batteryMeasured"],["Peso",m.weightG==null?"—":dec(m.weightG,0)+" g","weight"],["Multipoint",m.multipoint===true?"Sim":m.multipoint===false?"Não":m.multipoint,"multipoint"],["Áudio por cabo",m.wired],["Atenuação a 103 Hz",val(m.isolation100," dB"),"isolation"],["Bluetooth / codecs",[m.bluetooth,m.codecs].filter(Boolean).join(" / ")||"—"],["Driver",val(m.driverMm," mm"),"driver"],["Potência de saída",m.ratedOutputMw==null?"—":dec(m.ratedOutputMw,0)+" mW","power"],["Impedância",val(m.impedanceOhm," Ω"),"impedance"],["SPL máximo",val(m.maxSPLdB," dB SPL"),"spl"],["Sensibilidade",m.sensitivityText||val(m.sensitivityDbAt1kHz," dB SPL (1 kHz)"),"sensitivity"],["Nível de saída declarado",m.outputLevelText,"outputLevel"],["Nível sonoro no ensaio",m.labLevelText,"labLevel"],["THD",m.thdText,"thd"],["Carregamento",m.charging],["App / integração",m.integration],["Proteção",m.ip],["Curva",curveStatus(m)]];
+ const fields=[["Preço",p?money(p.price)+" ("+priceMeta(p)+")":"—"],["Som global",val(m.mdaqs?.[3]," / 5"),"overall"],["Timbre",val(m.mdaqs?.[0]," / 5"),"timbre"],["Limpeza",val(m.mdaqs?.[1]," / 5"),"distortion"],["Imersão",val(m.mdaqs?.[2]," / 5"),"immersion"],["Encaixe",m.fit],["ANC / bateria",m.anc==null?"—":m.anc?"Sim ("+h(m.batteryANC)+")":"Não"],["Bateria sem ANC",h(m.batteryOff)],["Bateria medida com ANC",measuredBattery(m),"batteryMeasured"],["Peso",weightDisplay(m),"weight"],["Multipoint",m.multipoint===true?"Sim":m.multipoint===false?"Não":m.multipoint,"multipoint"],["Áudio por cabo",m.wired],["Atenuação a 103 Hz",val(m.isolation100," dB"),"isolation"],["Bluetooth / codecs",[m.bluetooth,m.codecs].filter(Boolean).join(" / ")||"—"],["Driver",val(m.driverMm," mm"),"driver"],["Potência de saída",m.ratedOutputMw==null?"—":dec(m.ratedOutputMw,0)+" mW","power"],["Impedância",val(m.impedanceOhm," Ω"),"impedance"],["SPL máximo",val(m.maxSPLdB," dB SPL"),"spl"],["Sensibilidade",m.sensitivityText||val(m.sensitivityDbAt1kHz," dB SPL (1 kHz)"),"sensitivity"],["Nível de saída declarado",m.outputLevelText,"outputLevel"],["Nível sonoro no ensaio",m.labLevelText,"labLevel"],["THD",m.thdText,"thd"],["Carregamento",m.charging],["App / integração",m.integration],["Proteção",m.ip],["Curva",curveStatus(m)]];
  $("detailContent").innerHTML='<dl class="detail-grid">'+fields.filter(([k,v,key])=>!["outputLevel","labLevel","thd"].includes(key)||v).map(([k,v,key])=>'<dt>'+(key?metricHelp(key,k):esc(k))+'</dt><dd>'+esc(cleanText(v??"—"))+'</dd>').join("")+'</dl><p class="small inline-links">'+link(m.specSource,"Ficha técnica")+(m.mdaqs?link(mdaqSource(m),"Nota de som"):link(m.labSource,"Ensaio"))+(m.labSource&&m.labSource!==mdaqSource(m)?link(m.labSource,"Outro ensaio"):"")+(m.audioSpecSource&&m.audioSpecSource!==m.specSource?link(m.audioSpecSource,"Ficha áudio"):"")+(m.audioTestSource?link(m.audioTestSource,"Ensaio áudio"):"")+(m.response?.source?curveLink(m):"")+'</p><div class="detail-actions"><button class="primary" data-compare="'+esc(name)+'">Comparar</button><button data-price="'+esc(name)+'">Ver preços</button></div>';
  $("detail").showModal();
 }
