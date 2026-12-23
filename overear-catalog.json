@@ -2218,7 +2218,7 @@
       "notes": "O multipoint e LDAC não podem ser utilizados ao mesmo tempo."
     },
     {
-      "name": "Edifier W820NB Plus",
+      "name": "Edifier W820NB Plus (original)",
       "brand": "Edifier",
       "fit": "Circum-aural fechado",
       "anc": true,
@@ -2309,16 +2309,53 @@
       "bluetooth": "5.2",
       "codecs": "SBC, LDAC",
       "driverMm": 40,
-      "multipoint": null,
+      "multipoint": false,
       "wired": "USB-C áudio; sem jack",
       "specSource": "https://www.edifier.com/global/p/over-ear-on-ear-headphones/w820nb-plus",
       "charging": "USB-C",
-      "weightNote": "221 g (Edifier UK) / 238 g (Edifier Global)",
+      "weightNote": "221 g (Edifier UK / ficha 2023) / 238 g (Edifier Global)",
       "weightSourceUK": "https://www.edifier.com/uk/p/over-ear-on-ear-headphones/w820nb-plus",
       "batteryMeasured": 31.8167,
       "batteryTestLabel": "31 h 49 min",
       "batteryTestLab": "SoundGuys",
-      "batteryTestSource": "https://www.soundguys.com/edifier-w820nb-plus-review-111201/"
+      "batteryTestSource": "https://www.soundguys.com/edifier-w820nb-plus-review-111201/",
+      "modelId": "EDF200118",
+      "eans": {
+        "preto": "6923520245413",
+        "cinzento": "6923520245437",
+        "marfim": "6923520245420",
+        "azul": "6923520245444",
+        "verde": "6923520245987"
+      },
+      "integration": "Edifier Connect",
+      "audioSpecSource": "https://www.farnell.com/datasheets/4384509.pdf#page=4",
+      "notes": "EDF200118; edição original. Medições SoundGuys exclusivas desta versão, não do V25.",
+      "outputLevelText": "91 ± 3 dB SPL (A), anunciado; não é SPL máximo",
+      "impedanceOhm": 32
+    },
+    {
+      "name": "Edifier W820NB Plus V25",
+      "brand": "Edifier",
+      "modelId": "EDF200220",
+      "eans": {
+        "cinzento": "6923520249725"
+      },
+      "fit": "Circum-aural fechado",
+      "anc": true,
+      "weightG": null,
+      "batteryANC": 49,
+      "batteryOff": 88,
+      "bluetooth": "6.1",
+      "codecs": "SBC, LDAC",
+      "driverMm": 40,
+      "multipoint": true,
+      "wired": "USB-C áudio",
+      "specSource": "https://www.edifier.com/global/p/over-ear-on-ear-headphones/w820nb-plus-new",
+      "supportSource": "https://new-edifier-us-oss.edifier.com/files/20250605/7767708f45381b53b465e3ef91d83058.pdf",
+      "charging": "USB-C",
+      "integration": "Edifier ConneX",
+      "outputLevelText": "91 ± 3 dB SPL (A), anunciado; não é SPL máximo",
+      "notes": "EDF200220; versão V25. Autonomia anunciada com SBC a 50% do volume. Sem ensaio acústico independente confirmado."
     },
     {
       "name": "Sony WH-CH730N",

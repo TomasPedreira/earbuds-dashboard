@@ -129,11 +129,6 @@
     "source": "https://pt.nothing.tech/products/cmf-headphone-pro",
     "alt": "CMF Headphone Pro"
   },
-  "Edifier W820NB Plus": {
-    "url": "https://new-edifier-us-oss.edifier.com/images/20230328/d355c57c4f4a47b7f109c7f6bd50ee20.png",
-    "source": "https://www.edifier.com/global/p/over-ear-on-ear-headphones/w820nb-plus",
-    "alt": "Edifier W820NB Plus"
-  },
   "Marshall Monitor III ANC": {
     "url": "https://darty.pt/cdn/shop/files/1505-1_fd7f9798-0313-4ee8-b80a-49b32bd440e7.jpg?v=1750259004",
     "source": "https://darty.pt/products/marshall-ausc-monitor-iii-anc",
@@ -178,5 +173,15 @@
     "url": "https://www.beatsbydre.com/content/dam/beats/web/product/headphones/studiopro-wireless/global/og/studiopro-global-ogimage.jpg",
     "source": "https://www.beatsbydre.com/headphones/studio-pro-wireless",
     "alt": "Beats Studio Pro"
+  },
+  "Edifier W820NB Plus (original)": {
+    "url": "https://new-edifier-us-oss.edifier.com/images/20230328/d355c57c4f4a47b7f109c7f6bd50ee20.png",
+    "source": "https://www.edifier.com/global/p/over-ear-on-ear-headphones/w820nb-plus",
+    "alt": "Edifier W820NB Plus (original)"
+  },
+  "Edifier W820NB Plus V25": {
+    "url": "https://new-edifier-us-oss.edifier.com/images/20250703/bb33b914ffc1cabd6b0576b812ad8f3c.png",
+    "source": "https://www.edifier.com/global/p/over-ear-on-ear-headphones/w820nb-plus-new",
+    "alt": "Edifier W820NB Plus V25"
   }
 }
