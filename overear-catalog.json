@@ -3134,6 +3134,24 @@
       "specSource": "https://docs.audio-technica.com/all/ATH-M50xBT2-UM-PT.pdf#page=28",
       "charging": "USB-C",
       "notes": "Modelo Bluetooth sem ANC; não confundir com o ATH-M50x só com cabo."
+    },
+    {
+      "name": "HEAVYS H PRO",
+      "brand": "HEAVYS",
+      "fit": "Circum-aural fechado",
+      "anc": true,
+      "weightG": 385,
+      "batteryANC": null,
+      "batteryOff": null,
+      "bluetooth": "5.4",
+      "codecs": "SBC, AAC, aptX HD, aptX Adaptive, aptX Lossless, LC3, aptX Lite",
+      "multipoint": true,
+      "wired": "USB-C áudio; 2,5–3,5 mm",
+      "charging": "USB-C",
+      "integration": "HEAVYS (perfis futuros)",
+      "specSource": "https://www.heavys.com/products/heavys-h-pro-headphones",
+      "supportSource": "https://www.globenewswire.com/news-release/2026/12/23/3426726/0/en/heavys-launches-h-pro-next-generation-premium-wireless-headphones-featuring-patented-eight-speaker-technology-lossless-audio-and-ultra-low-latency-gaming.html",
+      "notes": "Lançamento 21/12/2026. 4 drivers por lado (2 × 35 mm graves/médios + 2 × 12 mm agudos), ANC híbrido adaptativo. Até 70 h anunciadas (estado ANC não especificado). EUA: MSRP $329, oferta $289 a 24/12; preço e entrega em Portugal por confirmar. Sem ensaio acústico independente confirmado."
     }
   ]
 }
