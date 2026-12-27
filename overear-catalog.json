@@ -3152,6 +3152,43 @@
       "specSource": "https://www.heavys.com/products/heavys-h-pro-headphones",
       "supportSource": "https://www.globenewswire.com/news-release/2026/12/23/3426726/0/en/heavys-launches-h-pro-next-generation-premium-wireless-headphones-featuring-patented-eight-speaker-technology-lossless-audio-and-ultra-low-latency-gaming.html",
       "notes": "Lançamento 21/12/2026. 4 drivers por lado (2 × 35 mm graves/médios + 2 × 12 mm agudos), ANC híbrido adaptativo. Até 70 h anunciadas (estado ANC não especificado). EUA: MSRP $329, oferta $289 a 24/12; preço e entrega em Portugal por confirmar. Sem ensaio acústico independente confirmado."
+    },
+    {
+      "name": "Panasonic RB-HJ800",
+      "brand": "Panasonic",
+      "fit": "Circum-aural fechado",
+      "anc": true,
+      "weightG": 260,
+      "batteryANC": 72,
+      "batteryOff": 100,
+      "bluetooth": "6.0",
+      "codecs": "SBC, AAC",
+      "driverMm": 40,
+      "multipoint": true,
+      "wired": "3,5 mm",
+      "charging": "USB-C",
+      "specSource": "https://www.panasonic.com/es/consumer/audio-y-video/auriculares/diadema/rb-hj800.specs.html",
+      "supportSource": "https://www.panasonic.com/it/corporate/news/articles/panasonic-lancia-le-nuove-cuffie-a-padiglione-rb-hj800.html",
+      "notes": "Anunciado para o mercado europeu em dezembro de 2026; PVP recomendado 99 € (comunicado europeu), preço efetivo e disponibilidade em Portugal por confirmar. Autonomia anunciada até 100 h sem ANC e cerca de 72 h com ANC; carga rápida de 15 min para cerca de 8 h com ANC. Botão Bass Enhancer, modo ambiente e construção dobrável. Sem medições acústicas ou autonomia independente confirmadas."
+    },
+    {
+      "name": "TALIX H50",
+      "brand": "TALIX",
+      "fit": "Circum-aural fechado",
+      "anc": true,
+      "weightG": 260,
+      "batteryANC": 40,
+      "batteryOff": 70,
+      "bluetooth": "5.4",
+      "codecs": null,
+      "driverMm": 40,
+      "multipoint": true,
+      "wired": "3,5 mm",
+      "charging": "USB-C",
+      "integration": "App (EQ)",
+      "specSource": "https://smart-talix.com/products/talix-h50",
+      "supportSource": "https://www.tmxnewsfile.com/release/329540/TALIX-Announces-the-H50-The-Slim-NoiseCanceling-Headphones-That-Go-All-Week-on-One-Charge",
+      "notes": "Disponibilidade anunciada nos EUA em 22/12/2026, PVP $99,99. ANC adaptativo de duas câmaras, 4 microfones, driver dinâmico de 40 mm, impedância nominal anunciada 16 Ω. Até 70 h sem ANC e 40 h com ANC; carga de 5 min para até 4 h. Preço e entrega em Portugal, codecs específicos e medições independentes não confirmados."
     }
   ]
 }
